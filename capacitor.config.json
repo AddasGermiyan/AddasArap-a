@@ -1,0 +1,8 @@
+{
+  "appId": "com.addas.arapca",
+  "appName": "AddasArapça",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#EDF0EB"
+  }
+}
