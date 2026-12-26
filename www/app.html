@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-27.1">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-27.2">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2F55A6"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>AddasArapça</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1636,28 +1636,36 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
   })();
 
   /* ---------- Android geri tuşu ---------- */
+  /* Eklenti gerektirmez: geçmişe bir koruma kaydı eklenir, geri tuşu o kaydı geri alır ve uygulama kendi sayfasına döner. */
   (function(){
-    var P = window.Capacitor && Capacitor.Plugins, App = P && P.App;
-    if (!isNative || !App || !App.addListener) return;
-    var armed = 0;
+    if (!isNative || !window.history || !history.pushState) return;
+    var armed = 0, timer = 0;
     function goBack(){
-      if (!sheetEl.hidden){ closeSheet(); return; }
-      if (!tipEl.hidden){ hideTip(); return; }
+      if (!sheetEl.hidden){ closeSheet(); return true; }
+      if (!tipEl.hidden){ hideTip(); return true; }
       if (cur === "harekeleme"){
-        if (selMode){ exitSel(); return; }
-        if (!$("importPanel").hidden){ openImport(false); return; }
-        if (mode){ setMode(false); return; }
+        if (selMode){ exitSel(); return true; }
+        if (!$("importPanel").hidden){ openImport(false); return true; }
+        if (mode){ setMode(false); return true; }
       }
       if (cur !== "home"){
         var b = document.querySelector("#v-" + cur + " .back");
         if (b) b.click(); else show("home");
-        return;
+        return true;
       }
-      if (armed){ try { App.exitApp(); } catch(e){} return; }
-      armed = 1; toast("Çıkmak için bir kez daha geri tuşuna bas");
-      setTimeout(function(){ armed = 0; }, 2200);
+      return false;
     }
-    App.addListener("backButton", goBack);
+    function guard(){ try { history.pushState({ g: 1 }, ""); } catch(e){} }
+    try { history.replaceState({ g: 0 }, ""); } catch(e){}
+    guard();
+    window.addEventListener("popstate", function(){
+      if (goBack()){ guard(); return; }
+      /* Ana sayfa: ilk basışta uyarı, 2 sn içinde ikinci basışta uygulama kapanır */
+      if (armed) return;
+      armed = 1; toast("Çıkmak için bir kez daha geri tuşuna bas");
+      clearTimeout(timer);
+      timer = setTimeout(function(){ armed = 0; guard(); }, 2200);
+    });
   })();
 
   /* ---------- Oyunlar: Kelime eşleştirme ---------- */
