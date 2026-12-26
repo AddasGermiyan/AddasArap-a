@@ -720,7 +720,8 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
   var VIEWS = ["home", "metinler", "metin", "harekeleme", "defter", "ceviri", "oyunlar", "esles", "kaydir", "yaz", "kelimeler"];
   var NEEDS_TEXT = { metin: 1, harekeleme: 1, defter: 1, ceviri: 1, oyunlar: 1, esles: 1, kaydir: 1, yaz: 1 };
   var cur = "home";
-  var canHist = !hasClaude && !!(window.history && history.pushState);
+  var isNative = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  var canHist = !hasClaude && !isNative && !!(window.history && history.pushState);
   function show(v, push){
     if (NEEDS_TEXT[v] && !(v === "harekeleme" && solo) && !curText()) v = "metinler";
     if (cur === "harekeleme" && v !== "harekeleme"){ setMode(false); exitSel(); hideTip(); }
@@ -978,7 +979,7 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
     $("status").textContent = cursor < n ? "Harf " + (cursor + 1) + " / " + n : "Metin tamamlandı";
     $("prog").style.width = (n ? Math.min(cursor, n) / n * 100 : 0) + "%";
   }
-  var HINT_NORMAL = "Anlamını bilmediğin kelimeye çift tıkla ya da basılı tut. Seçtikten sonra yukarıdaki Kelimelere aktar düğmesine bas.";
+  var HINT_NORMAL = "Anlamını bilmediğin kelimeye çift tıkla ya da basılı tut. Seçtikten sonra yukarıdaki Kelimelere aktar düğmesine bas. Altı noktalı (anlamı eklenmiş) kelimeye basılı tutarsan Türkçesi görünür.";
   var HINT_SEL = "Seçmek için kelimelere tıkla, seçimi kaldırmak için yeniden tıkla. Sağ tık ya da Vazgeç ile harekelemeye dön.";
   function applyChrome(){
     kb.hidden = !(mode && !selMode);
@@ -1103,10 +1104,13 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
     var w = e.target.closest(".w"); if (!w) return;
     lp.fired = false; lp.x = e.clientX; lp.y = e.clientY;
     clearTimeout(lp.t);
+    var px = e.clientX, py = e.clientY, touch = e.pointerType !== "mouse";
     lp.t = setTimeout(function(){
       lp.fired = true;
-      pressWord(+w.dataset.wi);
       try { if (navigator.vibrate) navigator.vibrate(20); } catch(_){}
+      /* Dokunmatik: anlamı eklenmiş kelimeye uzun basınca Türkçesi gösterilir */
+      if (touch && !selMode && w.classList.contains("has")){ showTip(w, px, py); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 5000); return; }
+      pressWord(+w.dataset.wi);
     }, 450);
   });
   reader.addEventListener("pointermove", function(e){
@@ -1194,7 +1198,7 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
   });
 
   /* ---------- Harekele: fare kelimenin üstündeyken Türkçesini göster ---------- */
-  var tips = [], tipEl = $("tip"), tipFor = null;
+  var tips = [], tipEl = $("tip"), tipFor = null, tipTimer = 0;
   /* Bu metnin kelime defterindeki kelimeleri (birleşik kayıtlar dahil) metinde bulur ve işaretler */
   function indexWords(){
     tips = tw.map(function(){ return []; });
@@ -1213,7 +1217,10 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
     });
     wspans.forEach(function(s, i){ s.classList.toggle("has", tips[i].length > 0); });
   }
-  function hideTip(){ tipEl.hidden = true; tipFor = null; }
+  function hideTip(){ tipEl.hidden = true; tipFor = null; clearTimeout(tipTimer); }
+  /* Dokunmatik ekranda: başka yere dokununca ya da kaydırınca ipucu kapanır */
+  document.addEventListener("pointerdown", function(e){ if (!tipEl.hidden && e.pointerType !== "mouse") hideTip(); }, true);
+  reader.addEventListener("scroll", hideTip);
   function showTip(w, x, y){
     var list = tips[+w.dataset.wi];
     if (!list || !list.length){ hideTip(); return; }
@@ -1608,6 +1615,31 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
     $("thDark").addEventListener("click", function(){ set("dark"); });
     if (mq && mq.addEventListener) mq.addEventListener("change", paint);
     paint();
+  })();
+
+  /* ---------- Android geri tuşu ---------- */
+  (function(){
+    var P = window.Capacitor && Capacitor.Plugins, App = P && P.App;
+    if (!isNative || !App || !App.addListener) return;
+    var armed = 0;
+    function goBack(){
+      if (!sheetEl.hidden){ closeSheet(); return; }
+      if (!tipEl.hidden){ hideTip(); return; }
+      if (cur === "harekeleme"){
+        if (selMode){ exitSel(); return; }
+        if (!$("importPanel").hidden){ openImport(false); return; }
+        if (mode){ setMode(false); return; }
+      }
+      if (cur !== "home"){
+        var b = document.querySelector("#v-" + cur + " .back");
+        if (b) b.click(); else show("home");
+        return;
+      }
+      if (armed){ try { App.exitApp(); } catch(e){} return; }
+      armed = 1; toast("Çıkmak için bir kez daha geri tuşuna bas");
+      setTimeout(function(){ armed = 0; }, 2200);
+    }
+    App.addListener("backButton", goBack);
   })();
 
   /* ---------- Oyunlar: Kelime eşleştirme ---------- */
