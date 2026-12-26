@@ -21,7 +21,9 @@ jobs:
           java-version: 17
 
       - name: Bagimliliklari yukle
-        run: npm install
+        run: |
+          npm install
+          npm install @capacitor/app@^6.0.2 @capacitor/filesystem@^6.0.2 @capacitor/share@^6.0.3
 
       - name: Android projesini olustur
         run: npx cap add android
