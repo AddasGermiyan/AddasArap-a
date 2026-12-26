@@ -1,0 +1,2108 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-27.3">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2F55A6"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>AddasArapça</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Düzen: tek sütun, her sayfa ekranı doldurur. Ana ekranda iki büyük giriş düğmesi ve yedek bölümü. Metinler listesinden bir metne girince üç düğmeli merkez sayfa açılır. */
+:root{
+  --font-ar:"Amiri","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;
+  --font-ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#EDF0EB; --surface:#F8FAF6; --fg:#17231F; --muted:#5B6B65; --line:#CFD8D1;
+  --accent:#0E6B58; --accent-fg:#FFFFFF; --hl:#F0C75E; --hl-fg:#17231F;
+  --key:#E3E9E3; --key-press:#D3DCD4; --danger:#A6372B;
+  --sel:#CDE5DB; --good:#1E7A4A; --good-bg:#DCEFE3; --bad-bg:#F5DDD9; --scrim:rgba(10,20,17,.5); --good-fg:#FFFFFF; --bad-fg:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1614; --surface:#16201D; --fg:#E4EBE7; --muted:#93A39C; --line:#2A3833;
+    --accent:#4FBFA3; --accent-fg:#08201A; --hl:#D8AE45; --hl-fg:#14110A;
+    --key:#22302C; --key-press:#2D3F3A; --danger:#E27A6C;
+    --sel:#27493F; --good:#5BD08F; --good-bg:#1B3A2B; --bad-bg:#432622; --scrim:rgba(0,0,0,.62); --good-fg:#08201A; --bad-fg:#2B0E0A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1614; --surface:#16201D; --fg:#E4EBE7; --muted:#93A39C; --line:#2A3833;
+  --accent:#4FBFA3; --accent-fg:#08201A; --hl:#D8AE45; --hl-fg:#14110A;
+  --key:#22302C; --key-press:#2D3F3A; --danger:#E27A6C;
+  --sel:#27493F; --good:#5BD08F; --good-bg:#1B3A2B; --bad-bg:#432622; --scrim:rgba(0,0,0,.62); --good-fg:#08201A; --bad-fg:#2B0E0A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--font-ui);-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+.app{height:100%;width:100%;max-width:none;margin-inline:auto;padding-inline:clamp(16px,2.5vw,48px);padding-block:12px}
+.view{height:100%;display:flex;flex-direction:column;gap:12px;min-height:0}
+.view.scroll{overflow:auto}
+.fill{flex:1;overflow:auto;min-height:0}
+
+/* Ortak parçalar */
+.vh{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
+.vh h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow{flex:1 1 0}
+.meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:none}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 14px var(--font-ui);cursor:pointer;touch-action:manipulation}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.btn.danger{color:var(--danger)}
+.btn.sq{min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.key:focus-visible,.nav:focus-visible,.wi:focus-visible,.ti:focus-visible,.in:focus-visible,textarea:focus-visible,input:focus-visible,.tbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.err{margin:0;color:var(--danger);font-weight:600;font-size:14px}
+.in{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px var(--font-ui)}
+.in.ar{font:400 24px/1.6 var(--font-ar)}
+.in.big{font-size:30px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label,.glabel{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:22px/1.9 var(--font-ar)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.note{margin:0;font-size:13px;color:var(--muted)}
+.lbl{font-weight:700;font-size:14px}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.empty b{color:var(--fg)}
+
+/* Ana ekran ve büyük düğmeler */
+.hero{display:flex;align-items:center;gap:14px;padding-block:4px;flex:none}
+.hero img{width:64px;height:64px;border-radius:14px;display:block;flex:none}
+.hero h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.navs{display:flex;flex-direction:column;gap:10px;flex:none}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:88px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:start;cursor:pointer;font:inherit;touch-action:manipulation}
+.nav:hover{border-color:var(--accent)}
+.nav .t{display:block;font-size:19px;font-weight:700}
+.nav .s{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.nav .ar{font:700 36px/1.5 var(--font-ar);color:var(--accent);direction:rtl}
+.bk h3{margin:0;font-size:16px}
+.bk p{margin:0;color:var(--muted);font-size:13px}
+.bstat{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.dot.good{background:var(--good)}
+.dot.warn{background:var(--hl)}
+
+/* Metinler */
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ti{display:flex;flex-direction:column;gap:4px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);text-align:start;font:inherit;cursor:pointer}
+.ti:hover{border-color:var(--accent)}
+.tt{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.tp{display:block;font:400 22px/1.7 var(--font-ar);direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-size:13px;color:var(--muted)}
+.preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 24px/1.9 var(--font-ar);direction:rtl;margin:0}
+
+/* Harekele */
+.hint{margin:0;font-size:13px;color:var(--muted);flex:none}
+.selcount{font-weight:700}
+.reader{flex:1;min-height:0;overflow:auto;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  direction:rtl;text-align:start;white-space:pre-wrap;font-family:var(--font-ar);font-size:var(--fs,30px);line-height:2.3;letter-spacing:0;word-spacing:.08em;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.w{border-radius:6px}
+.w.sel{background:var(--sel);box-shadow:inset 0 -3px 0 var(--accent)}
+.w.has{border-bottom:2px dotted var(--accent)}
+.tip{position:fixed;z-index:40;max-width:min(300px,90vw);padding:10px 12px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.22);pointer-events:none;display:flex;flex-direction:column;gap:8px}
+.tip .te{display:flex;flex-direction:column;gap:2px}
+.tip .te + .te{border-top:1px solid var(--line);padding-top:8px}
+.tipw{font:700 22px/1.5 var(--font-ar);direction:rtl}
+.tipm{font-weight:600;overflow-wrap:anywhere}
+.tipr{font-size:12px;color:var(--muted)}
+.l{border-radius:6px;cursor:pointer}
+.l.on{background:var(--hl);color:var(--hl-fg)}
+.kb{flex:none;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;gap:10px;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.kbtop{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+#status{white-space:nowrap;font-variant-numeric:tabular-nums}
+.prog{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:var(--key);color:var(--fg);font:500 11px/1.2 var(--font-ui);text-align:center;cursor:pointer;touch-action:manipulation}
+.key:active{background:var(--key-press)}
+.key .g{font:400 30px/1.3 var(--font-ar)}
+.key svg{width:22px;height:22px}
+.key.alt{color:var(--muted)}
+
+/* Kelimeler ve kelime defteri */
+.wi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);text-align:start;font:inherit;cursor:pointer}
+.wi:hover{border-color:var(--accent)}
+.wi .ar{font:400 30px/1.6 var(--font-ar);direction:rtl}
+.wi .mean{display:block;font-weight:600;overflow-wrap:anywhere}
+.wi .mean.none{color:var(--muted);font-weight:500;font-style:italic}
+.wi .root{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.wi .root b{font:400 18px var(--font-ar);color:var(--fg);direction:rtl;unicode-bidi:isolate}
+.wi .tag{display:block;font-size:12px;font-weight:600;color:var(--accent);margin-top:2px;overflow-wrap:anywhere}
+
+/* Çeviri */
+.cl{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.cl + .cl{margin-top:10px}
+.car{margin:0;font:400 26px/2 var(--font-ar);direction:rtl;overflow-wrap:anywhere}
+.trta{min-height:64px;resize:none;overflow:hidden;line-height:1.45;display:block}
+
+/* Kelime eşleştirme */
+.sentence{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.esent{display:flex;flex-direction:column;gap:12px}
+#eBoard{display:flex;flex-direction:column;gap:14px}
+.abox{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:72px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;text-align:center;transition:background .12s,border-color .12s}
+.abox .aw{font:400 26px/1.45 var(--font-ar);direction:rtl}
+.abox .slot{min-height:30px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:8px;padding:2px 8px;font-size:12px;color:var(--muted)}
+.abox.none{opacity:.55;cursor:default}
+.abox.none .slot{display:none}
+.abox.none .slot{border-color:transparent}
+.abox.hover{border-color:var(--accent);background:var(--sel)}
+.abox.ok{border-color:var(--good);background:var(--good-bg)}
+.abox.ok .slot{border-color:transparent}
+.abox.bad{border-color:var(--danger);background:var(--bad-bg)}
+.abox:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bank{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px;margin-top:2px;border-top:1px dashed var(--line)}
+.chip{padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:600 15px var(--font-ui);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.picked{border-color:var(--accent);background:var(--sel)}
+.chip.lifting{opacity:.4}
+.chip.ok{border-color:var(--good);background:var(--good-bg);color:var(--good);cursor:default;pointer-events:none}
+.chip.bad{border-color:var(--danger);background:var(--bad-bg);color:var(--danger)}
+.chip.ghost{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:grabbing}
+
+/* Kaydırmalı kartlar */
+.deck{position:relative;height:340px;max-width:360px;width:100%;margin:8px auto 0;touch-action:pan-y}
+.scard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;border:2px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.12);user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden;will-change:transform}
+.scard.top{cursor:grab}
+.scard.wrong{border-color:var(--danger)}
+.scard .sfb{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:var(--danger);color:var(--bad-fg);font-weight:700;text-align:center;font-size:15px}
+.scard.back{transform:scale(.94) translateY(14px);opacity:.7;pointer-events:none}
+.scard.fly{transition:transform .32s ease-in,opacity .32s;pointer-events:none}
+.scard.snap{transition:transform .22s ease-out}
+.scard .sar{font:400 52px/1.6 var(--font-ar);direction:rtl;text-align:center}
+.scard .str{font:700 22px var(--font-ui);text-align:center;overflow-wrap:anywhere}
+.scard .tint{position:absolute;inset:0;display:flex;align-items:center;font:800 64px var(--font-ui);opacity:0;pointer-events:none}
+.scard .tint.yes{background:var(--good-bg);color:var(--good);justify-content:flex-start;padding-left:24px}
+.scard .tint.no{background:var(--bad-bg);color:var(--danger);justify-content:flex-end;padding-right:24px}
+.sbtns{display:flex;justify-content:center;gap:28px;margin-top:16px}
+.sbtns .btn{width:64px;height:64px;font-size:28px;border-radius:50%;border-width:2px}
+.sbtns .yes{color:var(--good);border-color:var(--good)}
+.sbtns .no{color:var(--danger);border-color:var(--danger)}
+
+/* Çeviri testi */
+.qar{font:400 64px/1.6 var(--font-ar);direction:rtl;text-align:center;margin:12px 0 4px}
+.qrow{display:flex;gap:10px;max-width:420px;margin:0 auto}
+.qin{flex:1;min-width:0;font:600 18px var(--font-ui);padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg)}
+.qin:focus{outline:3px solid var(--accent);outline-offset:1px}
+.qin.ok{border-color:var(--good);background:var(--good-bg);box-shadow:0 0 0 4px var(--good-bg),0 0 18px var(--good);animation:qpop .35s}
+.qin.bad{border-color:var(--danger);background:var(--bad-bg);animation:qshake .45s}
+@keyframes qshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}30%{transform:translateX(9px)}45%{transform:translateX(-7px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes qpop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.qans{min-height:28px;text-align:center;font-weight:700;color:var(--danger);margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){.qin.ok,.qin.bad{animation:none}}
+
+/* Tema çubuğu */
+.theme{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.theme>span{font-weight:700}
+.seg{display:inline-flex;padding:3px;gap:3px;background:var(--key);border-radius:10px}
+.seg button{border:0;background:transparent;color:var(--muted);font:600 14px var(--font-ui);padding:8px 14px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Pencere ve bildirim */
+.overlay{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(560px,100%);max-height:92%;display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));gap:12px;animation:up .18s ease-out}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-head h2{margin:0;font-size:18px}
+.sheet-body{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.sheet-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.sheet-foot .left{margin-inline-end:auto}
+.entry{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.entry .in.big{background:var(--surface)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.tbtn{background:none;border:0;color:inherit;font:700 14px var(--font-ui);text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:32px}
+/* Bilgisayar ekranı: harekeleme klavyesi küçük ve ortada durur */
+@media (min-width:700px){
+  .kb{align-self:center;width:min(100%,520px);padding:8px;gap:6px}
+  .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .key{min-height:44px;padding:3px 2px}
+  .key .g{font-size:24px;line-height:1.2}
+  .key svg{width:18px;height:18px}
+}
+@media (prefers-reduced-motion: reduce){.kb,.sheet{animation:none}.prog i{transition:none}}
+</style>
+
+<main class="app">
+
+  <!-- Ana ekran -->
+  <section id="v-home" class="view scroll">
+    <div class="hero">
+      <img id="logo" alt="" width="64" height="64">
+      <div>
+        <h1>Addas<span>Arapça</span></h1>
+        <p>Arapça çalışma defterin</p>
+      </div>
+    </div>
+    <div class="theme" role="group" aria-label="Tema">
+      <span>Tema</span>
+      <div class="seg">
+        <button id="thLight" type="button" aria-pressed="false">☀ Aydınlık</button>
+        <button id="thDark" type="button" aria-pressed="false">☾ Karanlık</button>
+      </div>
+    </div>
+    <div class="navs">
+      <button id="navSolo" class="nav" type="button">
+        <span><span class="t">Harekeleme</span><span class="s">Metni yapıştır, harf harf harekele</span></span>
+        <span class="ar" lang="ar" dir="rtl">حَرَكَات</span>
+      </button>
+      <button class="nav" type="button" data-go="kelimeler">
+        <span><span class="t">Kelimeler</span><span class="s" id="navVocab"></span></span>
+        <span class="ar" lang="ar" dir="rtl">كَلِمَات</span>
+      </button>
+      <button class="nav" type="button" data-go="metinler">
+        <span><span class="t">Metinler</span><span class="s" id="navTexts"></span></span>
+        <span class="ar" lang="ar" dir="rtl">نُصُوص</span>
+      </button>
+    </div>
+    <section class="panel bk" aria-labelledby="bkTitle">
+      <h3 id="bkTitle">Yedek</h3>
+      <p>Metinlerin, kelimelerin ve çevirilerin dosya olarak telefonuna kaydedilir. Uygulama silinse bile bu dosyayla her şeyi geri yükleyebilirsin.</p>
+      <div class="bstat"><span id="bkDot" class="dot"></span><span id="bkStat"></span></div>
+      <div class="row">
+        <button id="btnBackup" class="btn primary" type="button">Yedekle</button>
+        <button id="btnRestore" class="btn" type="button">Yedeği yükle</button>
+      </div>
+    </section>
+    <p id="appVer" class="note" style="text-align:center"></p>
+  </section>
+
+  <!-- Metinler listesi -->
+  <section id="v-metinler" class="view" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="home" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Metinler</h2>
+      <span class="grow"></span>
+      <span id="tCount" class="meta"></span>
+    </div>
+    <button id="btnNewText" class="btn primary" type="button" style="flex:none">Yeni metin ekle</button>
+    <div class="fill">
+      <ul id="tList" class="wl"></ul>
+      <p id="tEmpty" class="empty" hidden></p>
+    </div>
+  </section>
+
+  <!-- Bir metnin merkez sayfası -->
+  <section id="v-metin" class="view scroll" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="metinler" aria-label="Metinlere dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="hubTitle"></h2>
+    </div>
+    <div class="panel"><p id="hubPrev" class="preview" lang="ar" dir="rtl"></p></div>
+    <div class="navs">
+      <button class="nav" type="button" data-go="harekeleme">
+        <span><span class="t">Harekele</span><span class="s" id="hubHar"></span></span>
+        <span class="ar" lang="ar" dir="rtl">حَرَكَات</span>
+      </button>
+      <button class="nav" type="button" data-go="defter">
+        <span><span class="t">Kelime defteri</span><span class="s" id="hubVocab"></span></span>
+        <span class="ar" lang="ar" dir="rtl">مُفْرَدَات</span>
+      </button>
+      <button class="nav" type="button" data-go="ceviri">
+        <span><span class="t">Çeviri yap</span><span class="s" id="hubTr"></span></span>
+        <span class="ar" lang="ar" dir="rtl">تَرْجَمَة</span>
+      </button>
+      <button class="nav" type="button" data-go="oyunlar">
+        <span><span class="t">Oyunlar</span><span class="s">Kelime eşleştirme</span></span>
+        <span class="ar" lang="ar" dir="rtl">أَلْعَاب</span>
+      </button>
+    </div>
+    <div class="row">
+      <button id="btnRename" class="btn" type="button">Başlığı değiştir</button>
+      <button id="btnDelText" class="btn danger" type="button">Metni sil</button>
+    </div>
+  </section>
+
+  <!-- Harekele -->
+  <section id="v-harekeleme" class="view" hidden>
+    <div class="vh">
+      <button id="harBack" class="btn sq back" type="button" data-to="metin" aria-label="Geri dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="harTitle">Harekele</h2>
+      <span class="grow"></span>
+      <span id="meta" class="meta"></span>
+    </div>
+
+    <div id="mainBar" class="bar">
+      <button id="btnImport" class="btn" type="button">İçe aktar</button>
+      <button id="btnMode" class="btn primary" type="button" aria-pressed="false">Harekele</button>
+      <span class="grow"></span>
+      <button id="btnSmaller" class="btn sq" type="button" aria-label="Yazıyı küçült">A−</button>
+      <button id="btnBigger" class="btn sq" type="button" aria-label="Yazıyı büyüt">A+</button>
+      <button id="btnCopy" class="btn" type="button">Kopyala</button>
+      <button id="btnWord" class="btn" type="button">Word'e aktar</button>
+      <button id="btnReset" class="btn" type="button">Harekeleri sil</button>
+    </div>
+
+    <div id="selBar" class="bar" hidden>
+      <span id="selCount" class="selcount"></span>
+      <span class="grow"></span>
+      <button id="btnToVocab" class="btn primary" type="button">Kelimelere aktar</button>
+      <button id="btnSelCancel" class="btn" type="button">Vazgeç</button>
+    </div>
+
+    <section id="importPanel" class="panel" hidden>
+      <label class="lbl" for="src">Arapça metni yapıştır</label>
+      <textarea id="src" dir="rtl" lang="ar" placeholder="Kopyaladığın metni buraya yapıştır"></textarea>
+      <label class="chk"><input type="checkbox" id="strip" checked> Metindeki harekeleri temizle</label>
+      <p id="importErr" class="err" hidden></p>
+      <div class="row">
+        <button id="doImport" class="btn primary" type="button">Metni içe aktar</button>
+        <button id="useSample" class="btn" type="button">Örnek metin</button>
+        <button id="cancelImport" class="btn" type="button">Vazgeç</button>
+      </div>
+    </section>
+
+    <div id="reader" class="reader" dir="rtl" lang="ar" aria-label="Arapça metin"></div>
+
+    <p id="hint" class="hint">Anlamını bilmediğin kelimeye çift tıkla ya da basılı tut. Seçtikten sonra yukarıdaki Kelimelere aktar düğmesine bas.</p>
+
+    <section id="kb" class="kb" hidden aria-label="Harekeleme klavyesi">
+      <div class="kbtop"><span id="status"></span><div class="prog"><i id="prog"></i></div></div>
+      <div id="keys" class="keys" dir="ltr"></div>
+    </section>
+  </section>
+
+  <!-- Kelime defteri (bir metne ait) -->
+  <section id="v-defter" class="view" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="metin" aria-label="Metne dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Kelime defteri</h2>
+      <span class="grow"></span>
+      <span id="dCount" class="meta"></span>
+    </div>
+    <button id="btnAddWord" class="btn primary" type="button" style="flex:none">Kelime ekle</button>
+    <div class="fill">
+      <ul id="dList" class="wl"></ul>
+      <p id="dEmpty" class="empty" hidden></p>
+    </div>
+  </section>
+
+  <!-- Çeviri yap -->
+  <section id="v-ceviri" class="view" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="metin" aria-label="Metne dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Çeviri yap</h2>
+      <span class="grow"></span>
+      <span id="cMeta" class="meta"></span>
+    </div>
+    <p class="note" style="flex:none">Her satırın altına Türkçesini yaz. Yazdıkların kendiliğinden kaydedilir.</p>
+    <div id="cList" class="fill"></div>
+  </section>
+
+  <!-- Oyunlar (bir metne ait) -->
+  <section id="v-oyunlar" class="view" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="metin" aria-label="Metne dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Oyunlar</h2>
+    </div>
+    <div class="navs">
+      <button class="nav" type="button" data-go="esles">
+        <span><span class="t">Kelime eşleştirme</span><span class="s">Türkçe kelimeleri Arapça kelimelerin üstüne sürükle</span></span>
+        <span class="ar" lang="ar" dir="rtl">مُطَابَقَة</span>
+      </button>
+      <button class="nav" type="button" data-go="kaydir">
+        <span><span class="t">Kaydırmalı kartlar</span><span class="s">Doğruysa sağa, yanlışsa sola kaydır</span></span>
+        <span class="ar" lang="ar" dir="rtl">بِطَاقَات</span>
+      </button>
+      <button class="nav" type="button" data-go="yaz">
+        <span><span class="t">Çeviri testi</span><span class="s">Arapça kelimenin Türkçesini yaz</span></span>
+        <span class="ar" lang="ar" dir="rtl">اِخْتِبَار</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Kelime eşleştirme -->
+  <section id="v-esles" class="view scroll" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="oyunlar" aria-label="Oyunlara dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Kelime eşleştirme</h2>
+      <span class="grow"></span>
+      <span id="eMeta" class="meta"></span>
+    </div>
+    <p id="eNote" class="note">Her 10 kelimelik satırın altında o satırın Türkçe kelimeleri var. Türkçe kelimeyi Arapça kelimenin üstüne sürükle; ya da önce Türkçe kelimeye, sonra Arapça kelimeye tıkla.</p>
+    <div id="eBoard"></div>
+    <section id="eEmpty" class="panel" hidden>
+      <p class="empty"><b>Bu metinde Türkçesi yazılı kelime yok.</b> Kelime defterine kelimeleri ekleyip tekrar dene.</p>
+      <div class="row"><button id="eToDefter" class="btn primary" type="button">Kelime defteri</button></div>
+    </section>
+    <section id="eDone" class="panel" hidden>
+      <p id="eDoneTxt" class="lbl"></p>
+      <div class="row">
+        <button id="eAgain" class="btn primary" type="button">Tekrar oyna</button>
+        <button id="eBackBtn" class="btn" type="button">Oyunlara dön</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- Kaydırmalı kartlar -->
+  <section id="v-kaydir" class="view scroll" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="oyunlar" aria-label="Oyunlara dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Kaydırmalı kartlar</h2>
+      <span class="grow"></span>
+      <span id="kMeta" class="meta"></span>
+    </div>
+    <section id="kEmpty" class="panel" hidden>
+      <p class="empty"><b>Oynamak için kelime defterinde Türkçesi yazılmış en az 2 kelime gerekiyor.</b></p>
+      <div class="row"><button id="kToDefter" class="btn primary" type="button">Kelime defteri</button></div>
+    </section>
+    <div id="kPlay">
+      <p class="note" style="text-align:center">Arapça kelime ile Türkçe anlam doğru eşleşiyorsa kartı sağa, yanlışsa sola kaydır.</p>
+      <div id="kDeck" class="deck"></div>
+      <div class="sbtns">
+        <button id="kNo" class="btn no" type="button" aria-label="Yanlış (sola)">✕</button>
+        <button id="kYes" class="btn yes" type="button" aria-label="Doğru (sağa)">✓</button>
+      </div>
+    </div>
+    <section id="kDone" class="panel" hidden>
+      <p id="kDoneTxt" class="lbl"></p>
+      <ul id="kMiss" class="wl"></ul>
+      <div class="row">
+        <button id="kAgain" class="btn primary" type="button">Tekrar oyna</button>
+        <button id="kBack" class="btn" type="button">Oyunlara dön</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- Çeviri testi -->
+  <section id="v-yaz" class="view scroll" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="oyunlar" aria-label="Oyunlara dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Çeviri testi</h2>
+      <span class="grow"></span>
+      <span id="yMeta" class="meta"></span>
+    </div>
+    <section id="yEmpty" class="panel" hidden>
+      <p class="empty"><b>Oynamak için kelime defterinde Türkçesi yazılmış kelime gerekiyor.</b></p>
+      <div class="row"><button id="yToDefter" class="btn primary" type="button">Kelime defteri</button></div>
+    </section>
+    <div id="yPlay">
+      <div id="yAr" class="qar" lang="ar" dir="rtl"></div>
+      <div class="qrow">
+        <input id="yIn" class="qin" type="text" placeholder="Türkçesini yaz" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Türkçe anlam">
+        <button id="yGo" class="btn primary" type="button">Kontrol Et</button>
+      </div>
+      <p id="yAns" class="qans" role="status" aria-live="polite"></p>
+    </div>
+    <section id="yDone" class="panel" hidden>
+      <p id="yDoneTxt" class="lbl"></p>
+      <ul id="yMiss" class="wl"></ul>
+      <div class="row">
+        <button id="yAgain" class="btn primary" type="button">Tekrar oyna</button>
+        <button id="yBack" class="btn" type="button">Oyunlara dön</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- Kelimeler (tüm metinlerin kelimeleri) -->
+  <section id="v-kelimeler" class="view" hidden>
+    <div class="vh">
+      <button class="btn sq back" type="button" data-to="home" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Kelimeler</h2>
+      <span class="grow"></span>
+      <span id="vCount" class="meta"></span>
+    </div>
+    <label class="glabel" for="vq" style="flex:none">Ara</label>
+    <input id="vq" class="in" type="search" placeholder="Kelime, sülasi veya Türkçe" autocomplete="off" style="flex:none">
+    <div class="fill">
+      <ul id="vList" class="wl"></ul>
+      <p id="vEmpty" class="empty" hidden></p>
+    </div>
+  </section>
+</main>
+
+<div id="overlay" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <button id="sheetClose" class="btn sq" type="button" aria-label="Kapat">✕</button>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+    <div id="sheetFoot" class="sheet-foot"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<input id="restoreFile" type="file" accept=".json,application/json" hidden>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var hasClaude = !!(window.claude && window.claude.use), dl = null;
+  var SHADDA = "ّ", SUKUN = "ْ";
+  var SAMPLE = "بسم الله الرحمن الرحيم\nالحمد لله رب العالمين\nالرحمن الرحيم\nمالك يوم الدين";
+  var K_TEXTS = "addas.metinler.v1", K_TEXT = "addas.metin.v1", K_FS = "addas.punto.v1", K_WORDS = "addas.kelimeler.v1", K_BK = "addas.yedek.v1";
+  var SIZES = [22, 26, 30, 36, 44, 54];
+  var ICON = "data:image/png;base64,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";
+
+  var chars = [], letters = [], spans = [], tw = [], wspans = [];
+  var cursor = 0, hist = [], mode = false, fsIdx = 2;
+  var selMode = false, sel = new Set();
+  var texts = [], curId = null, vocab = [], bk = { last: 0, dirty: false };
+  var solo = false, scratch = { t: SAMPLE, c: 0 };   /* solo: ana ekrandaki bağımsız Harekeleme metni */
+  var reader = $("reader"), kb = $("kb"), meta = $("meta");
+
+  /* ---------- yardımcılar ---------- */
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function lower(s){ return String(s || "").trim().toLocaleLowerCase("tr"); }
+
+  var toastEl = $("toast"), toastT = 0;
+  function toast(msg, actionLabel, action){
+    clearTimeout(toastT);
+    toastEl.textContent = "";
+    toastEl.appendChild(el("span", null, msg));
+    if (actionLabel){
+      var b = el("button", "tbtn", actionLabel); b.type = "button";
+      b.addEventListener("click", function(){ toastEl.hidden = true; action(); });
+      toastEl.appendChild(b);
+    }
+    toastEl.hidden = false;
+    toastT = setTimeout(function(){ toastEl.hidden = true; }, actionLabel ? 5500 : 3200);
+  }
+
+  function arm(btn, label, fn){
+    if (btn._arm){ clearTimeout(btn._t); btn.textContent = btn._orig; btn._arm = false; fn(); return; }
+    btn._orig = btn.textContent; btn.textContent = label; btn._arm = true;
+    btn._t = setTimeout(function(){ btn.textContent = btn._orig; btn._arm = false; }, 3500);
+  }
+
+  /* ---------- Arapça yazı ---------- */
+  function isLetter(cp){
+    if (cp === 0x0640) return false;
+    return (cp >= 0x0621 && cp <= 0x064A) || cp === 0x066E || cp === 0x066F ||
+           (cp >= 0x0671 && cp <= 0x06D3) || (cp >= 0x06FA && cp <= 0x06FF) || (cp >= 0x0750 && cp <= 0x077F);
+  }
+  function isMark(cp){
+    return (cp >= 0x064B && cp <= 0x065F) || cp === 0x0670 || (cp >= 0x06D6 && cp <= 0x06DC) ||
+           (cp >= 0x06DF && cp <= 0x06E4) || cp === 0x06E7 || cp === 0x06E8 || (cp >= 0x06EA && cp <= 0x06ED);
+  }
+  function parse(text, strip){
+    var out = [], last = null;
+    var s = text.replace(/\r\n?/g, "\n");
+    for (var ch of s){
+      var cp = ch.codePointAt(0);
+      if (isMark(cp)){
+        if (last && last.letter){
+          if (cp === 0x0651){ if (!strip) last.sh = true; }
+          else if ((cp >= 0x064B && cp <= 0x0650) || cp === 0x0652){ if (!strip) last.v = ch; }
+          else last.x += ch;
+        }
+        continue;
+      }
+      last = { c: ch, letter: isLetter(cp), sh: false, v: "", x: "" };
+      out.push(last);
+    }
+    return out;
+  }
+  function textOf(o){ return o.c + (o.sh ? SHADDA : "") + o.v + o.x; }
+  function serialize(){ return chars.map(textOf).join(""); }
+  function letterCount(body){
+    var n = 0;
+    for (var ch of String(body || "")){ if (isLetter(ch.codePointAt(0))) n++; }
+    return n;
+  }
+
+  /* Karşılaştırma için sadeleştirme: hareke, uzatma çizgisi, boşluk atılır; elif ve ye biçimleri eşitlenir */
+  function foldAr(s){
+    var out = "";
+    for (var ch of String(s || "").normalize("NFKC")){
+      var cp = ch.codePointAt(0);
+      if (isMark(cp) || cp === 0x0640 || cp === 0x200C || cp === 0x200D || cp === 0x200E || cp === 0x200F || /\s/.test(ch)) continue;
+      if ("أإآٱ".indexOf(ch) >= 0) ch = "ا";
+      else if (ch === "ى" || ch === "ی") ch = "ي";
+      else if (ch === "ک") ch = "ك";
+      else if (ch === "ھ" || ch === "ہ") ch = "ه";
+      out += ch;
+    }
+    return out;
+  }
+  function cleanRoot(r){
+    var out = [];
+    for (var ch of String(r || "").normalize("NFKC")){
+      var cp = ch.codePointAt(0);
+      if (isMark(cp) || /[\s\-‐-―ـ‌‍·.,]/.test(ch)) continue;
+      out.push(ch);
+    }
+    return out.slice(0, 6).join("");
+  }
+  function fmtRoot(r){ return Array.from(r).join("-"); }
+
+  /* ---------- metinler ---------- */
+  function defaultTitle(body){
+    var plain = String(body).replace(/[ً-ٰٟۖ-ۭ]/g, "");
+    var t = plain.split(/\s+/).filter(Boolean).slice(0, 3).join(" ");
+    return t || "Metin " + (texts.length + 1);
+  }
+  function makeText(title, body, cur){
+    var now = Date.now();
+    return { id: uid(), title: title, body: body, cursor: Math.max(0, +cur || 0), tr: [], created: now, updated: now, n: letterCount(body) };
+  }
+  function cleanTexts(arr){
+    var out = [], seen = {};
+    (Array.isArray(arr) ? arr : []).forEach(function(o){
+      if (!o || typeof o.body !== "string" || !letterCount(o.body)) return;
+      var id = String(o.id || uid()); if (seen[id]) id = uid(); seen[id] = 1;
+      out.push({ id: id, title: String(o.title || "").trim() || defaultTitle(o.body), body: o.body,
+        cursor: Math.max(0, +o.cursor || 0), tr: Array.isArray(o.tr) ? o.tr.map(String) : [],
+        created: +o.created || Date.now(), updated: +o.updated || Date.now(), n: letterCount(o.body) });
+    });
+    return out;
+  }
+  function textById(id){
+    for (var i = 0; i < texts.length; i++){ if (texts[i].id === id) return texts[i]; }
+    return null;
+  }
+  function curText(){ return curId ? textById(curId) : null; }
+  function lineArr(body){
+    return String(body).split("\n").map(function(s){ return s.trim(); }).filter(function(s){ return s && letterCount(s) > 0; });
+  }
+  function trDone(t){
+    var n = 0; (t.tr || []).forEach(function(s){ if (s && s.trim()) n++; });
+    return n;
+  }
+
+  /* ---------- kelimeler ---------- */
+  function cleanWords(arr){
+    var seen = {}, out = [];
+    (Array.isArray(arr) ? arr : []).forEach(function(o){
+      if (!o || typeof o.w !== "string" || !o.w.trim()) return;
+      var w = o.w.trim(), tid = String(o.tid || ""), k = tid + "|" + foldAr(w);
+      if (!foldAr(w) || seen[k]) return;
+      seen[k] = 1;
+      out.push({ id: String(o.id || uid()), tid: tid, w: w, r: cleanRoot(o.r), m: String(o.m || "").trim(), t: +o.t || Date.now() });
+    });
+    return out;
+  }
+  function fixTids(){
+    vocab.forEach(function(v){ if (v.tid && !textById(v.tid)) v.tid = ""; });
+  }
+  function findVocab(w, tid, exceptId){
+    var k = foldAr(w);
+    for (var i = 0; i < vocab.length; i++){
+      if (vocab[i].id !== exceptId && vocab[i].tid === (tid || "") && foldAr(vocab[i].w) === k) return vocab[i];
+    }
+    return null;
+  }
+  function wordsOf(tid){ return vocab.filter(function(v){ return v.tid === tid; }); }
+
+  /* ---------- kayıt ---------- */
+  function persistBk(){ lsSet(K_BK, JSON.stringify(bk)); }
+  function markDirty(){
+    if (bk.dirty) return;
+    bk.dirty = true; persistBk(); updateBackupUI();
+  }
+  function saveTexts(){ lsSet(K_TEXTS, JSON.stringify(texts)); markDirty(); }
+  function saveVocab(){ lsSet(K_WORDS, JSON.stringify(vocab)); markDirty(); }
+  function saveText(){
+    if (solo){
+      scratch.t = serialize(); scratch.c = cursor;
+      lsSet(K_TEXT, JSON.stringify({ t: scratch.t, c: scratch.c })); markDirty();
+      return;
+    }
+    var t = curText(); if (!t) return;
+    t.body = serialize(); t.cursor = cursor; t.updated = Date.now();
+    saveTexts();
+  }
+
+  /* ---------- sayfalar ---------- */
+  var VIEWS = ["home", "metinler", "metin", "harekeleme", "defter", "ceviri", "oyunlar", "esles", "kaydir", "yaz", "kelimeler"];
+  var NEEDS_TEXT = { metin: 1, harekeleme: 1, defter: 1, ceviri: 1, oyunlar: 1, esles: 1, kaydir: 1, yaz: 1 };
+  var cur = "home";
+  var isNative = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  var canHist = !hasClaude && !isNative && !!(window.history && history.pushState);
+  function show(v, push){
+    if (NEEDS_TEXT[v] && !(v === "harekeleme" && solo) && !curText()) v = "metinler";
+    if (cur === "harekeleme" && v !== "harekeleme"){ setMode(false); exitSel(); hideTip(); }
+    if (cur === "ceviri" && v !== "ceviri") flushTr();
+    cur = v;
+    VIEWS.forEach(function(n){ $("v-" + n).hidden = n !== v; });
+    if (v === "home") updateHome();
+    else if (v === "metinler") renderTexts();
+    else if (v === "metin") renderHub();
+    else if (v === "harekeleme"){
+      $("harBack").setAttribute("data-to", solo ? "home" : "metin");
+      $("harTitle").textContent = solo ? "Harekeleme" : "Harekele";
+      $("btnImport").hidden = !solo;
+      $("importPanel").hidden = true;
+      build();
+    }
+    else if (v === "defter") renderDefter();
+    else if (v === "ceviri") renderCeviri();
+    else if (v === "esles") startEsles();
+    else if (v === "kaydir") startKaydir();
+    else if (v === "yaz") startYaz();
+    else if (v === "kelimeler") renderVocab();
+    if (push !== false && canHist){ try { history.pushState({ v: v }, ""); } catch(e){} }
+    var node = $("v-" + v);
+    if (node.scrollTo) node.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function(b){
+    b.addEventListener("click", function(){ show(b.getAttribute("data-go")); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".back"), function(b){
+    b.addEventListener("click", function(){ show(b.getAttribute("data-to")); });
+  });
+  if (canHist){
+    try { history.replaceState({ v: "home" }, ""); } catch(e){}
+    window.addEventListener("popstate", function(e){ show((e.state && e.state.v) || "home", false); });
+  }
+  function openText(id){
+    var t = textById(id); if (!t) return;
+    solo = false; curId = id; chars = parse(t.body, false); cursor = t.cursor; hist = []; eLine = -1;
+    show("metin");
+  }
+  function openSolo(){
+    solo = true; chars = parse(scratch.t, false); cursor = scratch.c; hist = [];
+    show("harekeleme");
+  }
+  $("navSolo").addEventListener("click", openSolo);
+  function refreshLists(){
+    if (cur === "defter") renderDefter();
+    else if (cur === "kelimeler") renderVocab();
+    else if (cur === "metin") renderHub();
+    else if (cur === "metinler") renderTexts();
+  }
+
+  function fmtDate(t){
+    return new Date(t).toLocaleString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  function updateHome(){
+    $("navTexts").textContent = texts.length ? texts.length + " metin" : "Henüz metin yok";
+    $("navVocab").textContent = vocab.length ? vocab.length + " kelime kayıtlı" : "Henüz kelime yok";
+    updateBackupUI();
+  }
+  function updateBackupUI(){
+    var txt, when = bk.last ? fmtDate(bk.last) : "";
+    if (bk.dirty) txt = "Yedeklenmemiş değişiklikler var." + (when ? " Son yedek: " + when + "." : "");
+    else if (bk.last) txt = "Her şey yedekte. Son yedek: " + when + ".";
+    else txt = "Henüz yedek almadın.";
+    $("bkStat").textContent = txt;
+    $("bkDot").className = "dot " + (bk.dirty ? "warn" : (bk.last ? "good" : ""));
+  }
+
+  /* ---------- pencere ---------- */
+  var sheetEl = $("overlay"), sheetBody = $("sheetBody"), sheetFoot = $("sheetFoot"), sheetPrev = null;
+  function openSheet(title, bodyNode, actions){
+    $("sheetTitle").textContent = title;
+    sheetBody.textContent = ""; sheetBody.appendChild(bodyNode);
+    sheetFoot.textContent = "";
+    actions.forEach(function(a){
+      var b = el("button", "btn" + (a.primary ? " primary" : "") + (a.danger ? " danger" : "") + (a.left ? " left" : ""), a.label);
+      b.type = "button"; b.addEventListener("click", a.run);
+      sheetFoot.appendChild(b); a.btn = b;
+    });
+    sheetPrev = document.activeElement;
+    sheetEl.hidden = false;
+    var f = sheetBody.querySelector("[data-first]") || sheetFoot.querySelector(".primary");
+    if (f) f.focus();
+  }
+  function closeSheet(){
+    sheetEl.hidden = true;
+    if (sheetPrev && sheetPrev.focus){ try { sheetPrev.focus(); } catch(e){} }
+  }
+  $("sheetClose").addEventListener("click", closeSheet);
+  sheetEl.addEventListener("click", function(e){ if (e.target === sheetEl) closeSheet(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !sheetEl.hidden) closeSheet(); });
+
+  function mkInput(id, ar, ph, big){
+    var i = document.createElement("input");
+    i.type = "text"; i.id = id; i.autocomplete = "off"; i.spellcheck = false; i.autocapitalize = "none";
+    i.className = "in" + (ar ? " ar" : "") + (big ? " big" : "");
+    if (ar){ i.dir = "rtl"; i.lang = "ar"; }
+    i.placeholder = ph || "";
+    return i;
+  }
+  function fld(id, label, input){
+    var w = el("div", "fld"), l = el("label", null, label);
+    l.htmlFor = id; w.appendChild(l); w.appendChild(input);
+    return w;
+  }
+  /* Kelime, Sülasi, Türkçe: üç alanlı kayıt formu */
+  function buildEntry(prefix, word, root, mean, noteText, focusWord){
+    var box = el("div", "entry");
+    var iw = mkInput(prefix + "-w", true, "", true); iw.value = word;
+    var ir = mkInput(prefix + "-r", true, "ك ت ب"); ir.value = root ? fmtRoot(root) : ""; ir.maxLength = 14;
+    var im = mkInput(prefix + "-m", false, "yazmak"); im.value = mean || "";
+    (focusWord ? iw : ir).setAttribute("data-first", "1");
+    box.appendChild(fld(prefix + "-w", "Kelime", iw));
+    var two = el("div", "two");
+    two.appendChild(fld(prefix + "-r", "Sülasi", ir));
+    two.appendChild(fld(prefix + "-m", "Türkçe", im));
+    box.appendChild(two);
+    if (noteText) box.appendChild(el("p", "note", noteText));
+    return { node: box, w: iw, r: ir, m: im };
+  }
+
+  /* ---------- Metinler listesi ---------- */
+  function renderTexts(){
+    var ul = $("tList"); ul.textContent = "";
+    var list = texts.slice().sort(function(a, b){ return b.created - a.created; });
+    list.forEach(function(t){
+      var li = document.createElement("li"), b = el("button", "ti"); b.type = "button";
+      var title = el("span", "tt", t.title); title.dir = "auto";
+      var pv = el("span", "tp", lineArr(t.body)[0] || ""); pv.lang = "ar"; pv.dir = "rtl";
+      var pct = t.n ? Math.min(100, Math.round(t.cursor / t.n * 100)) : 0;
+      var m = el("span", "tm", lineArr(t.body).length + " satır · " + wordsOf(t.id).length + " kelime · %" + pct + " harekeli");
+      b.appendChild(title); b.appendChild(pv); b.appendChild(m);
+      b.addEventListener("click", function(){ openText(t.id); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    var e = $("tEmpty");
+    e.hidden = texts.length > 0;
+    if (!texts.length) e.innerHTML = "<b>Henüz metin yok.</b> Yeni metin ekle düğmesine basıp Arapça bir metin yapıştır.";
+    $("tCount").textContent = texts.length ? texts.length + " metin" : "";
+  }
+  $("btnNewText").addEventListener("click", function(){
+    var holder = el("div", "sheet-body");
+    var it = document.createElement("input");
+    it.type = "text"; it.id = "nt-title"; it.className = "in"; it.dir = "auto"; it.autocomplete = "off";
+    it.placeholder = "Boş bırakırsan ilk kelimeler başlık olur";
+    holder.appendChild(fld("nt-title", "Başlık (isteğe bağlı)", it));
+    var ta = document.createElement("textarea");
+    ta.id = "nt-body"; ta.dir = "rtl"; ta.lang = "ar"; ta.placeholder = "Kopyaladığın Arapça metni buraya yapıştır";
+    ta.setAttribute("data-first", "1");
+    holder.appendChild(fld("nt-body", "Arapça metin", ta));
+    var chk = el("label", "chk"), cb = document.createElement("input");
+    cb.type = "checkbox"; cb.id = "nt-strip"; cb.checked = true;
+    chk.appendChild(cb); chk.appendChild(document.createTextNode(" Metindeki harekeleri temizle"));
+    holder.appendChild(chk);
+    var err = el("p", "err"); err.hidden = true; holder.appendChild(err);
+    openSheet("Yeni metin ekle", holder, [
+      { label: "Örnek metin", left: true, run: function(){ ta.value = SAMPLE; err.hidden = true; } },
+      { label: "Vazgeç", run: closeSheet },
+      { label: "Ekle", primary: true, run: function(){
+        var parsed = parse(ta.value.trim(), cb.checked);
+        if (!parsed.some(function(o){ return o.letter; })){
+          err.textContent = "Metinde Arapça harf bulunamadı. Arapça bir metin yapıştır."; err.hidden = false; return;
+        }
+        var body = parsed.map(textOf).join("");
+        var t = makeText(it.value.trim() || defaultTitle(body), body, 0);
+        texts.push(t); saveTexts(); closeSheet(); renderTexts();
+        toast("Metin eklendi.", "Aç", function(){ openText(t.id); });
+      } }
+    ]);
+  });
+
+  /* ---------- Metin merkez sayfası ---------- */
+  function renderHub(){
+    var t = curText(); if (!t) return;
+    $("hubTitle").textContent = t.title;
+    $("hubPrev").textContent = lineArr(t.body).slice(0, 2).join(" ");
+    var pct = t.n ? Math.min(100, Math.round(t.cursor / t.n * 100)) : 0;
+    $("hubHar").textContent = pct >= 100 ? "Harekeleme tamamlandı" : "%" + pct + " harekelendi";
+    $("hubVocab").textContent = wordsOf(t.id).length + " kelime";
+    $("hubTr").textContent = trDone(t) + " / " + lineArr(t.body).length + " satır çevrildi";
+  }
+  $("btnRename").addEventListener("click", function(){
+    var t = curText(); if (!t) return;
+    var i = mkInput("rn-title", false, ""); i.value = t.title; i.dir = "auto"; i.setAttribute("data-first", "1");
+    var holder = el("div", "sheet-body"); holder.appendChild(fld("rn-title", "Başlık", i));
+    function save(){
+      var v = i.value.trim(); if (!v) return;
+      t.title = v; t.updated = Date.now(); saveTexts(); closeSheet(); renderHub(); toast("Başlık kaydedildi.");
+    }
+    i.addEventListener("keydown", function(e){ if (e.key === "Enter") save(); });
+    openSheet("Başlığı değiştir", holder, [
+      { label: "Vazgeç", run: closeSheet },
+      { label: "Kaydet", primary: true, run: save }
+    ]);
+  });
+  $("btnDelText").addEventListener("click", function(){
+    var t = curText(); if (!t) return;
+    arm(this, "Silmek için tekrar bas", function(){
+      var had = wordsOf(t.id).length;
+      vocab.forEach(function(v){ if (v.tid === t.id) v.tid = ""; });
+      texts = texts.filter(function(x){ return x.id !== t.id; });
+      curId = null;
+      saveTexts(); saveVocab();
+      show("metinler");
+      toast(had ? "Metin silindi. Kelimeleri Kelimeler sayfasında duruyor." : "Metin silindi.");
+    });
+  });
+
+  /* ---------- Harekele: metni çiz ---------- */
+  function wordText(info){
+    return info.chars.filter(function(o){ return o.c !== "ـ"; }).map(textOf).join("");
+  }
+  function build(){
+    reader.textContent = ""; letters = []; spans = []; tw = []; wspans = [];
+    selMode = false; sel.clear(); pre = null;
+    var frag = document.createDocumentFragment(), buf = "", curW = null, info = null;
+    function flushBuf(){ if (buf){ (curW || frag).appendChild(document.createTextNode(buf)); buf = ""; } }
+    function closeWord(){ flushBuf(); if (curW){ frag.appendChild(curW); curW = null; info = null; } }
+    chars.forEach(function(o){
+      var inWord = o.letter || o.c === "ـ";
+      if (!inWord){ closeWord(); buf += o.c; return; }
+      if (!curW){
+        flushBuf();
+        curW = el("span", "w"); info = { chars: [] };
+        curW.dataset.wi = tw.length; tw.push(info); wspans.push(curW);
+      }
+      info.chars.push(o);
+      if (o.letter){
+        var s = el("span", "l", textOf(o));
+        s.dataset.k = letters.length;
+        curW.appendChild(s); letters.push(o); spans.push(s);
+      } else curW.appendChild(document.createTextNode(o.c));
+    });
+    closeWord(); flushBuf();
+    reader.appendChild(frag);
+    indexWords(); hideTip();
+    cursor = Math.max(0, Math.min(cursor, letters.length));
+    applyChrome(); showMeta();
+  }
+  function refresh(k){ spans[k].textContent = textOf(letters[k]); }
+  function showMeta(){
+    var lines = serialize().split("\n").length;
+    meta.textContent = lines + " satır · " + letters.length + " harf";
+  }
+  function paint(){
+    spans.forEach(function(s){ s.classList.remove("on"); });
+    var active = mode && !selMode;
+    if (active && spans[cursor]){
+      spans[cursor].classList.add("on");
+      spans[cursor].scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    var n = letters.length;
+    $("status").textContent = cursor < n ? "Harf " + (cursor + 1) + " / " + n : "Metin tamamlandı";
+    $("prog").style.width = (n ? Math.min(cursor, n) / n * 100 : 0) + "%";
+  }
+  var HINT_NORMAL = "Anlamını bilmediğin kelimeye çift tıkla ya da basılı tut. Seçtikten sonra yukarıdaki Kelimelere aktar düğmesine bas. Altı noktalı (anlamı eklenmiş) kelimeye basılı tutarsan Türkçesi görünür.";
+  var HINT_SEL = "Seçmek için kelimelere tıkla, seçimi kaldırmak için yeniden tıkla. Sağ tık ya da Vazgeç ile harekelemeye dön.";
+  function applyChrome(){
+    kb.hidden = !(mode && !selMode);
+    $("mainBar").hidden = selMode;
+    $("selBar").hidden = !selMode;
+    if (selMode) $("importPanel").hidden = true;
+    var h = $("hint");
+    h.hidden = mode && !selMode;
+    h.textContent = selMode ? HINT_SEL : HINT_NORMAL;
+    paint();
+  }
+  function setCursor(i){
+    cursor = Math.max(0, Math.min(i, letters.length));
+    paint(); saveText();
+  }
+  function setMode(on){
+    if (on && !letters.length){ toast("Metinde Arapça harf yok."); return; }
+    mode = on;
+    var b = $("btnMode");
+    b.textContent = on ? "Bitir" : "Harekele";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    applyChrome();
+  }
+
+  /* ---------- Harekele: hareke işlemleri ---------- */
+  function current(){ return cursor < letters.length ? letters[cursor] : null; }
+  function pushHist(){ var o = letters[cursor]; hist.push({ k: cursor, sh: o.sh, v: o.v }); }
+  function applyMark(m){
+    var o = current();
+    if (!o){ toast("Metnin sonuna geldin. Sil ile geri dönebilirsin."); return; }
+    pushHist();
+    o.v = m;
+    if (m === SUKUN) o.sh = false;
+    refresh(cursor); setCursor(cursor + 1);
+  }
+  function toggleShadda(){
+    var o = current();
+    if (!o){ toast("Metnin sonuna geldin. Sil ile geri dönebilirsin."); return; }
+    pushHist();
+    o.sh = !o.sh;
+    if (o.sh && o.v === SUKUN) o.v = "";
+    refresh(cursor); saveText();
+  }
+  function skip(){
+    if (!current()){ toast("Metnin sonuna geldin."); return; }
+    pushHist(); setCursor(cursor + 1);
+  }
+  function undo(){
+    var h = hist.pop();
+    if (h){
+      letters[h.k].sh = h.sh; letters[h.k].v = h.v;
+      refresh(h.k); setCursor(h.k); return;
+    }
+    if (cursor > 0){
+      var k = cursor - 1;
+      letters[k].sh = false; letters[k].v = "";
+      refresh(k); setCursor(k);
+    } else toast("Geri alınacak bir şey yok.");
+  }
+
+  var ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/></svg>';
+  var KEYS = [
+    { id: "fatha", m: "َ", label: "Üstün" },
+    { id: "kasra", m: "ِ", label: "Esre" },
+    { id: "damma", m: "ُ", label: "Ötre" },
+    { id: "undo", icon: ICON_DEL, label: "Sil", alt: 1 },
+    { id: "fathatan", m: "ً", label: "Üstün tenvin" },
+    { id: "kasratan", m: "ٍ", label: "Esre tenvin" },
+    { id: "dammatan", m: "ٌ", label: "Ötre tenvin" },
+    { id: "skip", label: "Atla", alt: 1 },
+    { id: "sukun", m: "ْ", label: "Cezm" },
+    { id: "shadda", m: "ّ", label: "Şedde" },
+    { id: "close", label: "Kapat", alt: 1, span: 2 }
+  ];
+  var keysEl = $("keys"), MARKS = {};
+  KEYS.forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "key" + (k.alt ? " alt" : ""); b.dataset.id = k.id;
+    if (k.span) b.style.gridColumn = "span " + k.span;
+    b.setAttribute("aria-label", k.label);
+    b.innerHTML = (k.m ? '<span class="g" lang="ar" dir="rtl">ـ' + k.m + '</span>' : (k.icon || "")) + '<span>' + k.label + '</span>';
+    keysEl.appendChild(b);
+    if (k.m && k.id !== "shadda") MARKS[k.id] = k.m;
+  });
+  keysEl.addEventListener("click", function(e){
+    var b = e.target.closest(".key"); if (!b) return;
+    var id = b.dataset.id;
+    if (MARKS[id]) applyMark(MARKS[id]);
+    else if (id === "shadda") toggleShadda();
+    else if (id === "skip") skip();
+    else if (id === "undo") undo();
+    else if (id === "close") setMode(false);
+  });
+  document.addEventListener("keydown", function(e){
+    if (!mode || selMode || e.key !== "Backspace" || $("v-harekeleme").hidden) return;
+    var t = e.target && e.target.tagName;
+    if (t === "TEXTAREA" || t === "INPUT") return;
+    e.preventDefault(); undo();
+  });
+
+  /* ---------- Harekele: kelime seçme ---------- */
+  var lp = { t: 0, x: 0, y: 0, fired: false };
+  function markWord(i){ wspans[i].classList.toggle("sel", sel.has(i)); }
+  function updateSelBar(){ $("selCount").textContent = sel.size + " kelime seçildi"; }
+  function exitSel(){
+    sel.forEach(function(i){ if (wspans[i]) wspans[i].classList.remove("sel"); });
+    sel.clear();
+    if (selMode){ selMode = false; applyChrome(); }
+  }
+  function toggleWord(i){
+    if (sel.has(i)) sel.delete(i); else sel.add(i);
+    markWord(i);
+    if (!sel.size){ exitSel(); return; }
+    updateSelBar();
+  }
+  function pressWord(i){
+    if (!selMode){ selMode = true; sel.add(i); markWord(i); applyChrome(); updateSelBar(); }
+    else toggleWord(i);
+  }
+  reader.addEventListener("pointerdown", function(e){
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    var w = e.target.closest(".w"); if (!w) return;
+    lp.fired = false; lp.x = e.clientX; lp.y = e.clientY;
+    clearTimeout(lp.t);
+    var px = e.clientX, py = e.clientY, touch = e.pointerType !== "mouse";
+    lp.t = setTimeout(function(){
+      lp.fired = true;
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch(_){}
+      /* Dokunmatik: anlamı eklenmiş kelimeye uzun basınca Türkçesi gösterilir */
+      if (touch && !selMode && w.classList.contains("has")){ showTip(w, px, py); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 5000); return; }
+      pressWord(+w.dataset.wi);
+    }, 450);
+  });
+  reader.addEventListener("pointermove", function(e){
+    if (Math.abs(e.clientX - lp.x) > 10 || Math.abs(e.clientY - lp.y) > 10) clearTimeout(lp.t);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(ev){
+    reader.addEventListener(ev, function(){
+      clearTimeout(lp.t);
+      if (lp.fired) setTimeout(function(){ lp.fired = false; }, 120);
+    });
+  });
+  /* Fare: çift tık kelime seçmeyi açar, tek tık seçime ekler ya da çıkarır, sağ tık harekelemeye döndürür */
+  var pre = null;
+  reader.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  document.addEventListener("pointerdown", function(e){
+    if (e.pointerType === "mouse" && e.button === 2 && selMode && !$("v-harekeleme").hidden && sheetEl.hidden) exitSel();
+  });
+  document.addEventListener("contextmenu", function(e){
+    if (selMode && !$("v-harekeleme").hidden) e.preventDefault();
+  });
+  reader.addEventListener("click", function(e){
+    if (lp.fired) return;
+    var w = e.target.closest(".w");
+    if (selMode){ if (w && e.detail < 2) toggleWord(+w.dataset.wi); return; }
+    var s = e.target.closest(".l"); if (!s) return;
+    var now = Date.now();
+    var wi = w ? +w.dataset.wi : -1;
+    if (!pre || now - pre.t > 600 || pre.w !== wi) pre = { c: cursor, m: mode, t: now, w: wi }; else pre.t = now;
+    if (!mode) setMode(true);
+    setCursor(+s.dataset.k);
+  });
+  reader.addEventListener("dblclick", function(e){
+    if (selMode) return;
+    var w = e.target.closest(".w"); if (!w) return;
+    /* çift tıkın ilk iki tıkı imleci oynattıysa eski yerine döndür */
+    if (pre && Date.now() - pre.t < 800){ setMode(pre.m); setCursor(pre.c); }
+    pressWord(+w.dataset.wi);
+  });
+  $("btnSelCancel").addEventListener("click", exitSel);
+
+  $("btnToVocab").addEventListener("click", function(){
+    var t = solo ? { id: "" } : curText(); if (!t) return;
+    var all = Array.from(sel).sort(function(a, b){ return a - b; }).map(function(i){ return wordText(tw[i]); });
+    var seen = {}, singles = [];
+    all.forEach(function(s){ var k = foldAr(s); if (!k || seen[k]) return; seen[k] = 1; singles.push(s); });
+    if (!singles.length) return;
+    var merge = all.length > 1, rows = [];
+    var holder = el("div", "sheet-body"), box = el("div", "sheet-body");
+    function renderRows(){
+      box.textContent = ""; rows = [];
+      (merge ? [all.join(" ")] : singles).forEach(function(s, n){
+        var ex = findVocab(s, t.id);
+        var r = buildEntry("ie" + n, ex ? ex.w : s, ex ? ex.r : "", ex ? ex.m : "",
+          ex ? (solo ? "Bu kelime Kelimeler'de zaten var. Tamam'a basınca bilgileri güncellenir." : "Bu kelime bu metnin defterinde zaten var. Tamam'a basınca bilgileri güncellenir.") : "", false);
+        rows.push(r); box.appendChild(r.node);
+      });
+    }
+    if (all.length > 1){
+      var mrow = el("label", "chk"), mcb = document.createElement("input");
+      mcb.type = "checkbox"; mcb.id = "ie-merge"; mcb.checked = true;
+      mrow.appendChild(mcb);
+      mrow.appendChild(document.createTextNode(" Seçilen " + all.length + " kelimeyi tek kelime olarak birleştir"));
+      mcb.addEventListener("change", function(){ merge = mcb.checked; renderRows(); });
+      holder.appendChild(mrow);
+    }
+    renderRows(); holder.appendChild(box);
+    openSheet(solo ? "Kelimelere aktar" : "Kelime defterine aktar", holder, [
+      { label: "Vazgeç", run: closeSheet },
+      { label: "Tamam", primary: true, run: function(){
+        var added = 0, updated = 0;
+        rows.forEach(function(r){
+          var w = r.w.value.trim(); if (!w) return;
+          var root = cleanRoot(r.r.value), m = r.m.value.trim(), ex = findVocab(w, t.id);
+          if (ex){ ex.w = w; ex.r = root; ex.m = m; updated++; }
+          else { vocab.unshift({ id: uid(), tid: t.id, w: w, r: root, m: m, t: Date.now() }); added++; }
+        });
+        saveVocab(); exitSel(); closeSheet(); indexWords();
+        var parts = [];
+        if (added) parts.push(added + " kelime eklendi");
+        if (updated) parts.push(updated + " kelime güncellendi");
+        toast((parts.join(", ") || "Kelime eklenmedi") + ".", added || updated ? (solo ? "Kelimeler" : "Kelime defteri") : null,
+          function(){ show(solo ? "kelimeler" : "defter"); });
+      } }
+    ]);
+  });
+
+  /* ---------- Harekele: fare kelimenin üstündeyken Türkçesini göster ---------- */
+  var tips = [], tipEl = $("tip"), tipFor = null, tipTimer = 0;
+  /* Bu metnin kelime defterindeki kelimeleri (birleşik kayıtlar dahil) metinde bulur ve işaretler */
+  function indexWords(){
+    tips = tw.map(function(){ return []; });
+    var tid = solo ? "" : curId;
+    var fw = tw.map(function(info){ return foldAr(wordText(info)); });
+    vocab.forEach(function(v){
+      if (v.tid !== tid || (!v.m && !v.r)) return;
+      var parts = v.w.split(/\s+/).map(foldAr).filter(Boolean), n = parts.length;
+      if (!n) return;
+      for (var i = 0; i + n <= fw.length; i++){
+        var ok = true;
+        for (var j = 0; j < n; j++){ if (fw[i + j] !== parts[j]){ ok = false; break; } }
+        if (!ok) continue;
+        for (var j2 = 0; j2 < n; j2++){ if (tips[i + j2].indexOf(v) < 0) tips[i + j2].push(v); }
+      }
+    });
+    wspans.forEach(function(s, i){ s.classList.toggle("has", tips[i].length > 0); });
+  }
+  function hideTip(){ tipEl.hidden = true; tipFor = null; clearTimeout(tipTimer); }
+  /* Dokunmatik ekranda: başka yere dokununca ya da kaydırınca ipucu kapanır */
+  document.addEventListener("pointerdown", function(e){ if (!tipEl.hidden && e.pointerType !== "mouse") hideTip(); }, true);
+  reader.addEventListener("scroll", hideTip);
+  function showTip(w, x, y){
+    var list = tips[+w.dataset.wi];
+    if (!list || !list.length){ hideTip(); return; }
+    tipEl.textContent = "";
+    list.forEach(function(v){
+      var row = el("div", "te");
+      var a = el("span", "tipw", v.w); a.lang = "ar"; a.dir = "rtl"; row.appendChild(a);
+      row.appendChild(el("span", "tipm", v.m || "Türkçesi eklenmedi"));
+      if (v.r) row.appendChild(el("span", "tipr", "Sülasi: " + fmtRoot(v.r)));
+      tipEl.appendChild(row);
+    });
+    tipEl.hidden = false; tipFor = w;
+    var rects = w.getClientRects(), r = rects[0];
+    for (var k = 0; k < rects.length; k++){
+      if (y >= rects[k].top && y <= rects[k].bottom && x >= rects[k].left && x <= rects[k].right){ r = rects[k]; break; }
+    }
+    var tipW = tipEl.offsetWidth, tipH = tipEl.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - tipW / 2, window.innerWidth - tipW - 8));
+    var top = r.top - tipH - 8; if (top < 8) top = r.bottom + 8;
+    tipEl.style.left = left + "px"; tipEl.style.top = top + "px";
+  }
+  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches){
+    reader.addEventListener("mouseover", function(e){
+      var w = e.target.closest(".w");
+      if (!w || !w.classList.contains("has")){ hideTip(); return; }
+      if (tipFor !== w) showTip(w, e.clientX, e.clientY);
+    });
+    reader.addEventListener("mouseleave", hideTip);
+    reader.addEventListener("scroll", hideTip);
+  }
+
+  /* ---------- Harekele: araçlar ---------- */
+  function hasMarks(){ return letters.some(function(o){ return o.sh || o.v; }); }
+  function importText(raw, strip){
+    var parsed = parse(raw.trim(), strip);
+    if (!parsed.some(function(o){ return o.letter; })) return false;
+    chars = parsed; hist = []; cursor = 0;
+    setMode(false); build(); saveText();
+    return true;
+  }
+  function openImport(open){
+    $("importPanel").hidden = !open;
+    $("importErr").hidden = true;
+    if (open) $("src").focus();
+  }
+  $("btnImport").addEventListener("click", function(){ openImport($("importPanel").hidden); });
+  $("cancelImport").addEventListener("click", function(){ openImport(false); });
+  $("doImport").addEventListener("click", function(){
+    var raw = $("src").value;
+    function run(){
+      if (importText(raw, $("strip").checked)){
+        $("src").value = ""; openImport(false); toast("Metin içe aktarıldı. Harekele ile başlayabilirsin.");
+      }
+    }
+    if (!raw.trim() || !parse(raw, true).some(function(o){ return o.letter; })){
+      var er = $("importErr");
+      er.textContent = "Metinde Arapça harf bulunamadı. Arapça bir metin yapıştır.";
+      er.hidden = false; return;
+    }
+    $("importErr").hidden = true;
+    if (hasMarks()) arm($("doImport"), "Mevcut harekeler silinecek, onayla", run); else run();
+  });
+  $("useSample").addEventListener("click", function(){
+    function run(){ importText(SAMPLE, true); openImport(false); toast("Örnek metin yüklendi."); }
+    if (hasMarks()) arm($("useSample"), "Harekeler silinecek, onayla", run); else run();
+  });
+  $("btnMode").addEventListener("click", function(){ setMode(!mode); });
+  $("btnReset").addEventListener("click", function(){
+    if (!hasMarks()){ toast("Silinecek hareke yok."); return; }
+    arm($("btnReset"), "Silinsin mi?", function(){
+      letters.forEach(function(o, k){ o.sh = false; o.v = ""; refresh(k); });
+      hist = []; setCursor(0); toast("Harekeler silindi.");
+    });
+  });
+  $("btnCopy").addEventListener("click", function(){
+    var txt = serialize();
+    function fallback(){
+      reader.style.userSelect = "text"; reader.style.webkitUserSelect = "text";
+      var s = window.getSelection(); s.removeAllRanges();
+      var r = document.createRange(); r.selectNodeContents(reader); s.addRange(r);
+      toast("Metin seçildi. Kopyalamak için basılı tut.");
+      setTimeout(function(){ reader.style.userSelect = ""; reader.style.webkitUserSelect = ""; }, 8000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("Harekeli metin kopyalandı."); }, fallback);
+    } else fallback();
+  });
+  function setSize(i){
+    fsIdx = Math.max(0, Math.min(SIZES.length - 1, i));
+    reader.style.setProperty("--fs", SIZES[fsIdx] + "px");
+    lsSet(K_FS, String(fsIdx));
+    $("btnSmaller").disabled = fsIdx === 0; $("btnBigger").disabled = fsIdx === SIZES.length - 1;
+  }
+  $("btnSmaller").addEventListener("click", function(){ setSize(fsIdx - 1); });
+  $("btnBigger").addEventListener("click", function(){ setSize(fsIdx + 1); });
+
+  /* Word'e aktarma (harekeli ve harekesiz yan yana) */
+  var W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  function esc(t){ return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var crcTable = (function(){
+    var t = [], c, n, k;
+    for (n = 0; n < 256; n++){ c = n; for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(b){ var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function makeZip(files){
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    files.forEach(function(f){
+      var name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034B50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014B50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + data.length;
+    });
+    var csize = 0; central.forEach(function(c){ csize += c.length; });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054B50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]),
+      { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  }
+  function arPara(t){
+    return '<w:p><w:pPr><w:bidi/><w:spacing w:before="60" w:after="60" w:line="420" w:lineRule="auto"/></w:pPr>' +
+      '<w:r><w:rPr><w:rFonts w:ascii="Traditional Arabic" w:hAnsi="Traditional Arabic" w:cs="Traditional Arabic"/>' +
+      '<w:sz w:val="52"/><w:szCs w:val="52"/><w:rtl/><w:lang w:bidi="ar-SA"/></w:rPr>' +
+      '<w:t xml:space="preserve">' + esc(t) + '</w:t></w:r></w:p>';
+  }
+  function trPara(t, size, bold, center){
+    return '<w:p><w:pPr>' + (center ? '<w:jc w:val="center"/>' : '') + '</w:pPr><w:r><w:rPr>' + (bold ? '<w:b/>' : '') +
+      '<w:sz w:val="' + size + '"/></w:rPr><w:t xml:space="preserve">' + esc(t) + '</w:t></w:r></w:p>';
+  }
+  function cell(inner, fill){
+    return '<w:tc><w:tcPr><w:tcW w:w="4819" w:type="dxa"/>' + (fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + fill + '"/>' : '') + '</w:tcPr>' + inner + '</w:tc>';
+  }
+  function buildDocx(){
+    var lines = [], cur = { v: "", p: "" };
+    chars.forEach(function(o){
+      if (o.c === "\n"){ lines.push(cur); cur = { v: "", p: "" }; }
+      else { cur.v += textOf(o); cur.p += o.c + o.x; }
+    });
+    lines.push(cur);
+    lines = lines.filter(function(l){ return l.v.trim(); });
+    var rows = '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' +
+      cell(trPara("Harekeli", 22, true, true), "E3E9E3") + cell(trPara("Harekesiz", 22, true, true), "E3E9E3") + '</w:tr>';
+    lines.forEach(function(l){
+      rows += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + cell(arPara(l.v)) + cell(arPara(l.p)) + '</w:tr>';
+    });
+    var bd = function(n){ return '<w:' + n + ' w:val="single" w:sz="4" w:space="0" w:color="BFC8C0"/>'; };
+    var tbl = '<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="9638" w:type="dxa"/><w:tblBorders>' +
+      bd("top") + bd("left") + bd("bottom") + bd("right") + bd("insideH") + bd("insideV") +
+      '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="140" w:type="dxa"/>' +
+      '<w:bottom w:w="80" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="4819"/><w:gridCol w:w="4819"/></w:tblGrid>' + rows + '</w:tbl>';
+    var date = new Date().toLocaleDateString("tr-TR");
+    var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="' + W_NS + '"><w:body>' +
+      trPara("AddasArapça", 40, true, false) + trPara("Harekeli ve harekesiz metin · " + date, 20, false, false) +
+      '<w:p/>' + tbl + '<w:p/>' +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
+      '</w:body></w:document>';
+    var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return makeZip([
+      { name: "[Content_Types].xml", text: head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
+      { name: "_rels/.rels", text: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+      { name: "word/_rels/document.xml.rels", text: head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: "word/styles.xml", text: head + '<w:styles xmlns:w="' + W_NS + '"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Traditional Arabic"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>' },
+      { name: "word/document.xml", text: doc }
+    ]);
+  }
+
+  
+
+  /* ---------- dosya kaydetme (Word ve yedek) ---------- */
+  var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function saveFile(name, blob){
+    return new Promise(function(resolve, reject){
+      if (hasClaude){
+        if (!dl){ reject({ code: "unavailable" }); return; }
+        dl.save({ filename: name, data: blob }).then(function(){ resolve("saved"); }, reject);
+        return;
+      }
+      var cap = window.Capacitor, P = cap && cap.Plugins;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform() && P && P.Filesystem && P.Share){
+        var fr = new FileReader();
+        fr.onload = function(){
+          var b64 = String(fr.result).split(",")[1] || "";
+          P.Filesystem.writeFile({ path: name, data: b64, directory: "CACHE" }).then(function(r){
+            return P.Share.share({ title: name, url: r.uri, dialogTitle: name });
+          }).then(function(){ resolve("saved"); }, function(err){
+            if (err && /cancel/i.test(String(err.message || err))) reject({ code: "declined" }); else reject(err);
+          });
+        };
+        fr.onerror = function(){ reject({ code: "unavailable" }); };
+        fr.readAsDataURL(blob);
+        return;
+      }
+      var viaLink = function(){
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+        resolve("saved");
+      };
+      try {
+        var file = new File([blob], name, { type: blob.type });
+        if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })){
+          navigator.share({ files: [file], title: name }).then(function(){ resolve("saved"); }, function(err){
+            if (err && err.name === "AbortError") reject({ code: "declined" }); else viaLink();
+          });
+          return;
+        }
+      } catch(e){}
+      viaLink();
+    });
+  }
+  function exportWord(){
+    if (!letters.length){ toast("Dışa aktarılacak metin yok."); return; }
+    saveFile("AddasArapca-metin.docx", buildDocx()).then(
+      function(){ toast("Word dosyası hazır."); },
+      function(err){ toast(err && err.code === "declined" ? "Kaydetme iptal edildi." : "Dosya kaydedilemedi."); }
+    );
+  }
+  $("btnWord").addEventListener("click", exportWord);
+  if (hasClaude){
+    window.claude.use("downloads").then(function(d){ dl = d; if (!d) $("btnWord").hidden = true; },
+                                         function(){ $("btnWord").hidden = true; });
+  }
+
+  /* ---------- Kelime defteri (bir metnin kelimeleri) ---------- */
+  function wordItem(v, showTag){
+    var li = document.createElement("li"), b = el("button", "wi"); b.type = "button";
+    var left = el("span");
+    left.appendChild(el("span", "mean" + (v.m ? "" : " none"), v.m || "Türkçesi eklenmedi"));
+    if (v.r){
+      var rt = el("span", "root", "Sülasi: "), rb = el("b", null, fmtRoot(v.r)); rb.lang = "ar";
+      rt.appendChild(rb); left.appendChild(rt);
+    }
+    if (showTag && v.tid){
+      var tt = textById(v.tid);
+      if (tt) left.appendChild(el("span", "tag", "Metin: " + tt.title));
+    }
+    var ar = el("span", "ar", v.w); ar.lang = "ar"; ar.dir = "rtl";
+    b.appendChild(left); b.appendChild(ar);
+    b.addEventListener("click", function(){ openEdit(v); });
+    li.appendChild(b);
+    return li;
+  }
+  function renderDefter(){
+    var t = curText(); if (!t) return;
+    var list = wordsOf(t.id), ul = $("dList"); ul.textContent = "";
+    list.forEach(function(v){ ul.appendChild(wordItem(v, false)); });
+    var e = $("dEmpty");
+    e.hidden = list.length > 0;
+    if (!list.length) e.innerHTML = "<b>Bu metin için henüz kelime yok.</b> Kelime ekle düğmesine bas ya da Harekele sayfasında bir kelimeye basılı tutup seç.";
+    $("dCount").textContent = list.length + " kelime";
+  }
+  $("btnAddWord").addEventListener("click", function(){
+    var t = curText(); if (!t) return;
+    var r = buildEntry("aw", "", "", "", "", true);
+    var err = el("p", "err"); err.hidden = true;
+    var holder = el("div", "sheet-body"); holder.appendChild(r.node); holder.appendChild(err);
+    function commit(){
+      var w = r.w.value.trim();
+      if (!w){ err.textContent = "Kelime boş olamaz."; err.hidden = false; r.w.focus(); return false; }
+      if (findVocab(w, t.id)){ err.textContent = "Bu kelime bu metnin defterinde zaten var."; err.hidden = false; return false; }
+      vocab.unshift({ id: uid(), tid: t.id, w: w, r: cleanRoot(r.r.value), m: r.m.value.trim(), t: Date.now() });
+      saveVocab(); renderDefter();
+      return true;
+    }
+    openSheet("Kelime ekle", holder, [
+      { label: "Vazgeç", run: closeSheet },
+      { label: "Kaydet ve yeni ekle", run: function(){
+        if (!commit()) return;
+        r.w.value = ""; r.r.value = ""; r.m.value = ""; err.hidden = true; r.w.focus();
+        toast("Kelime kaydedildi.");
+      } },
+      { label: "Kaydet", primary: true, run: function(){
+        if (!commit()) return;
+        closeSheet(); toast("Kelime kaydedildi.");
+      } }
+    ]);
+  });
+  function openEdit(v){
+    var r = buildEntry("ed", v.w, v.r, v.m, "", false);
+    var err = el("p", "err"); err.hidden = true;
+    var holder = el("div", "sheet-body"); holder.appendChild(r.node); holder.appendChild(err);
+    openSheet("Kelimeyi düzenle", holder, [
+      { label: "Sil", danger: true, left: true, run: function(){
+        arm(this, "Silmek için tekrar bas", function(){
+          vocab = vocab.filter(function(x){ return x.id !== v.id; });
+          saveVocab(); closeSheet(); refreshLists(); toast("Kelime silindi.");
+        });
+      } },
+      { label: "Vazgeç", run: closeSheet },
+      { label: "Kaydet", primary: true, run: function(){
+        var w = r.w.value.trim();
+        if (!w){ err.textContent = "Kelime boş olamaz."; err.hidden = false; return; }
+        if (findVocab(w, v.tid, v.id)){ err.textContent = "Bu kelime aynı metnin defterinde zaten var."; err.hidden = false; return; }
+        v.w = w; v.r = cleanRoot(r.r.value); v.m = r.m.value.trim();
+        saveVocab(); closeSheet(); refreshLists(); toast("Kelime kaydedildi.");
+      } }
+    ]);
+  }
+
+  /* ---------- Kelimeler (tüm metinler) ---------- */
+  function renderVocab(){
+    var raw = $("vq").value.trim(), qa = foldAr(raw), qt = lower(raw);
+    var list = vocab.filter(function(v){
+      if (!raw) return true;
+      return (qa && (foldAr(v.w).indexOf(qa) >= 0 || foldAr(v.r).indexOf(qa) >= 0)) || lower(v.m).indexOf(qt) >= 0;
+    });
+    var ul = $("vList"); ul.textContent = "";
+    list.forEach(function(v){ ul.appendChild(wordItem(v, true)); });
+    var e = $("vEmpty");
+    if (!vocab.length){
+      e.hidden = false;
+      e.innerHTML = "<b>Henüz kelime yok.</b> Bir metnin Kelime defterinde Kelime ekle düğmesiyle ya da Harekele sayfasında kelime seçerek kelime ekleyebilirsin.";
+    } else if (!list.length){
+      e.hidden = false; e.textContent = "Aramaya uyan kelime yok.";
+    } else e.hidden = true;
+    $("vCount").textContent = raw ? list.length + " / " + vocab.length : vocab.length + " kelime";
+  }
+  $("vq").addEventListener("input", renderVocab);
+
+  /* ---------- Çeviri yap ---------- */
+  var trText = null, trTimer = 0, trDirty = false;
+  function autosize(ta){ ta.style.height = "auto"; ta.style.height = Math.max(64, ta.scrollHeight + 2) + "px"; }
+  function trMeta(){
+    if (!trText) return;
+    $("cMeta").textContent = trDone(trText) + " / " + lineArr(trText.body).length + " satır";
+  }
+  function flushTr(){
+    clearTimeout(trTimer);
+    if (!trText || !trDirty) return;
+    trDirty = false; trText.updated = Date.now(); saveTexts();
+  }
+  function renderCeviri(){
+    var t = curText(); if (!t) return;
+    trText = t; trDirty = false;
+    var lines = lineArr(t.body);
+    var tr = [];
+    for (var n = 0; n < lines.length; n++) tr.push(typeof t.tr[n] === "string" ? t.tr[n] : "");
+    t.tr = tr;
+    var box = $("cList"); box.textContent = "";
+    lines.forEach(function(ln, i){
+      var blk = el("div", "cl");
+      blk.appendChild(el("span", "glabel", "Satır " + (i + 1)));
+      var ar = el("p", "car", ln); ar.lang = "ar"; ar.dir = "rtl";
+      var ta = document.createElement("textarea");
+      ta.id = "tr-" + i; ta.className = "in trta"; ta.rows = 2; ta.placeholder = "Türkçesini yaz"; ta.value = tr[i];
+      ta.setAttribute("aria-label", "Satır " + (i + 1) + " Türkçesi");
+      ta.addEventListener("input", function(){
+        autosize(ta); t.tr[i] = ta.value; trDirty = true; trMeta();
+        clearTimeout(trTimer); trTimer = setTimeout(flushTr, 500);
+      });
+      blk.appendChild(ar); blk.appendChild(ta); box.appendChild(blk);
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("textarea"), autosize);
+    trMeta();
+  }
+  window.addEventListener("pagehide", flushTr);
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) flushTr(); });
+
+  /* ---------- Tema (aydınlık / karanlık) ---------- */
+  (function(){
+    var KEY = "addas.tema.v1", root = document.documentElement, mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    var theme = null;
+    try { theme = localStorage.getItem(KEY); } catch(e){}
+    if (theme !== "light" && theme !== "dark") theme = null;
+    function eff(){ return theme || (root.getAttribute("data-theme") === "dark" || (mq && mq.matches) ? "dark" : "light"); }
+    function paint(){
+      var d = eff() === "dark";
+      $("thLight").setAttribute("aria-pressed", String(!d)); $("thDark").setAttribute("aria-pressed", String(d));
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m){ try { m.setAttribute("content", getComputedStyle(document.body).backgroundColor); } catch(e){} }
+    }
+    function set(t){
+      theme = t; root.setAttribute("data-theme", t);
+      try { localStorage.setItem(KEY, t); } catch(e){}
+      paint();
+    }
+    if (theme) root.setAttribute("data-theme", theme);
+    $("thLight").addEventListener("click", function(){ set("light"); });
+    $("thDark").addEventListener("click", function(){ set("dark"); });
+    if (mq && mq.addEventListener) mq.addEventListener("change", paint);
+    paint();
+  })();
+
+  /* ---------- Sürüm ve internetten otomatik güncelleme (Android uygulaması) ---------- */
+  (function(){
+    var meta = document.querySelector('meta[name="app-version"]'), mine = meta ? meta.getAttribute("content") : "";
+    if ($("appVer") && mine) $("appVer").textContent = "Sürüm " + mine;
+    if (!isNative) return;
+    var KEY = "addas.app.html.v1";
+    var SRC = "https://raw.githubusercontent.com/AddasGermiyan/AddasArap-a/main/www/app.html";
+    function verOf(h){ var m = /<meta name="app-version" content="([^"]+)"/.exec(h); return m ? m[1] : ""; }
+    fetch(SRC + "?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : Promise.reject(); }).then(function(h){
+      var v = verOf(h);
+      if (!v || v <= mine || h.length < 50000 || h.indexOf("</html>") < 0 || h.indexOf("AddasArap") < 0) return;
+      try { localStorage.setItem(KEY, h); } catch(e){ return; }
+      toast("Yeni sürüm indirildi. Uygulamayı kapatıp açınca geçerli olur.");
+    }).catch(function(){});
+  })();
+
+  /* ---------- Android geri tuşu ---------- */
+  /* Önce Android'in "App" eklentisi denenir; yoksa tarayıcı geçmişine (ilk dokunuştan sonra) koruma kaydı eklenir. */
+  var backMode = "yok";
+  (function(){
+    if (!isNative) return;
+    var armed = 0, timer = 0;
+    function goBack(){
+      if (!sheetEl.hidden){ closeSheet(); return true; }
+      if (!tipEl.hidden){ hideTip(); return true; }
+      if (cur === "harekeleme"){
+        if (selMode){ exitSel(); return true; }
+        if (!$("importPanel").hidden){ openImport(false); return true; }
+        if (mode){ setMode(false); return true; }
+      }
+      if (cur !== "home"){
+        var b = document.querySelector("#v-" + cur + " .back");
+        if (b) b.click(); else show("home");
+        return true;
+      }
+      return false;
+    }
+    var C = window.Capacitor, App = null;
+    try { App = (C.Plugins && C.Plugins.App) || (C.registerPlugin && C.registerPlugin("App")); } catch(e){}
+    if (App && App.addListener){
+      try {
+        App.addListener("backButton", function(){
+          if (goBack()) return;
+          if (armed){ try { App.exitApp(); } catch(e){} return; }
+          armed = 1; toast("Çıkmak için bir kez daha geri tuşuna bas");
+          setTimeout(function(){ armed = 0; }, 2200);
+        });
+        backMode = "eklenti";
+        return;
+      } catch(e){}
+    }
+    if (!window.history || !history.pushState) return;
+    backMode = "geçmiş";
+    function guard(){ try { history.pushState({ g: 1 }, ""); } catch(e){} }
+    try { history.replaceState({ g: 0 }, ""); } catch(e){}
+    /* Tarayıcılar kullanıcı dokunuşu olmadan eklenen geçmiş kayıtlarını geri tuşunda atlar; bu yüzden ilk dokunuşta eklenir */
+    var armedGuard = false;
+    function addGuard(){ if (armedGuard) return; armedGuard = true; document.removeEventListener("pointerdown", addGuard, true); guard(); }
+    document.addEventListener("pointerdown", addGuard, true);
+    window.addEventListener("popstate", function(){
+      if (goBack()){ guard(); return; }
+      if (armed) return;
+      armed = 1; toast("Çıkmak için bir kez daha geri tuşuna bas");
+      clearTimeout(timer);
+      timer = setTimeout(function(){ armed = 0; guard(); }, 2200);
+    });
+  })();
+  if ($("appVer") && isNative) $("appVer").textContent += " · geri tuşu: " + backMode;
+
+  /* ---------- Oyunlar: Kelime eşleştirme ---------- */
+  var eLine = -1, eGame = null, eSelChip = null, eDrag = null;
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  /* Bir satırı kelimelere ayırır (harekeli yazımıyla) */
+  function lineWords(line){
+    var out = [], cur = null;
+    parse(line, false).forEach(function(o){
+      if (!(o.letter || o.c === "ـ")){ cur = null; return; }
+      if (!cur){ cur = []; out.push(cur); }
+      cur.push(o);
+    });
+    return out.map(function(c){
+      var s = c.filter(function(o){ return o.c !== "ـ"; }).map(textOf).join("");
+      return { text: s, fold: foldAr(s) };
+    }).filter(function(w){ return w.fold; });
+  }
+  /* Satırdaki kelimeleri kutulara böler. Kelime defterindeki birleşik kayıtlar tek kutu olur. */
+  function segmentLine(line, tid){
+    var ws = lineWords(line);
+    var entries = vocab.filter(function(v){ return v.tid === tid && v.m; }).map(function(v){
+      return { v: v, parts: v.w.split(/\s+/).map(foldAr).filter(Boolean) };
+    }).filter(function(x){ return x.parts.length; });
+    var items = [], i = 0;
+    while (i < ws.length){
+      var best = null;
+      entries.forEach(function(x){
+        var n = x.parts.length;
+        if (i + n > ws.length) return;
+        for (var j = 0; j < n; j++){ if (ws[i + j].fold !== x.parts[j]) return; }
+        if (!best || n > best.parts.length) best = x;
+      });
+      if (best){
+        var n = best.parts.length;
+        items.push({ text: ws.slice(i, i + n).map(function(w){ return w.text; }).join(" "), entry: best.v });
+        i += n;
+      } else { items.push({ text: ws[i].text, entry: null }); i++; }
+    }
+    return items;
+  }
+  function startEsles(){ renderEsles(); }
+  function updateEMeta(){
+    $("eMeta").textContent = eGame ? "Eşleşen " + eGame.matched + " / " + eGame.total + " · Yanlış " + eGame.wrong : "";
+  }
+  function boxAt(x, y){
+    var n = document.elementFromPoint(x, y);
+    return n && n.closest ? n.closest(".abox:not(.none):not(.done)") : null;
+  }
+  /* Metin ikişer satırlık gruplara bölünür: önce iki satır, hemen altında o satırların Türkçe kelimeleri */
+  function renderEsles(){
+    var t = curText(); if (!t) return;
+    var lines = lineArr(t.body);
+    eGame = { total: 0, matched: 0, wrong: 0 };
+    eSelChip = null; eDragEnd();
+    var board = $("eBoard"); board.textContent = "";
+    var all = [];
+    lines.forEach(function(l){ all = all.concat(segmentLine(l, t.id)); });
+    var groups = [], cur = [], n = 0;
+    all.forEach(function(it){
+      cur.push(it); n += it.text.split(/\s+/).length;
+      if (n >= 10){ groups.push(cur); cur = []; n = 0; }
+    });
+    if (cur.length) groups.push(cur);
+    for (var g = 0; g < groups.length; g++){
+      var items = groups[g], segs = [items];
+      var quiz = items.filter(function(i){ return i.entry; });
+            eGame.total += quiz.length;
+      var panel = el("section", "panel");
+      var sent = el("div", "esent");
+      segs.forEach(function(seg){
+        var row = el("div", "sentence"); row.dir = "rtl"; sent.appendChild(row);
+        seg.forEach(function(it){
+          var b = el("div", "abox" + (it.entry ? "" : " none")); b._item = it;
+          b.setAttribute("role", "button"); b.tabIndex = it.entry ? 0 : -1;
+          if (!it.entry) b.setAttribute("aria-disabled", "true");
+          var aw = el("span", "aw", it.text); aw.lang = "ar"; aw.dir = "rtl"; b.appendChild(aw);
+          var slot = el("span", "slot", "Türkçesini buraya bırak"); b.appendChild(slot); b._slot = slot;
+          b.addEventListener("click", function(){ if (eSelChip && it.entry) eAttempt(eSelChip, b); });
+          b.addEventListener("keydown", function(e){
+            if ((e.key === "Enter" || e.key === " ") && eSelChip && it.entry){ e.preventDefault(); eAttempt(eSelChip, b); }
+          });
+          row.appendChild(b);
+        });
+      });
+      panel.appendChild(sent);
+      if (quiz.length){
+        var bank = el("div", "bank");
+        shuffle(quiz.map(function(i){ return { meaning: i.entry.m }; })).forEach(function(c){ bank.appendChild(makeChip(c)); });
+        panel.appendChild(bank);
+      }
+      board.appendChild(panel);
+    }
+    $("eNote").hidden = !eGame.total;
+    $("eEmpty").hidden = eGame.total > 0;
+    $("eDone").hidden = true;
+    updateEMeta();
+  }
+  function eDragEnd(){
+    if (!eDrag) return;
+    if (eDrag.ghost) eDrag.ghost.remove();
+    if (eDrag.hover) eDrag.hover.classList.remove("hover");
+    eDrag.chip.classList.remove("lifting");
+    eDrag = null;
+  }
+  var eSuppress = false;
+  function makeChip(c){
+    var b = el("button", "chip", c.meaning); b.type = "button"; b._c = c;
+    b.addEventListener("pointerdown", function(e){
+      if (b.classList.contains("ok") || (e.pointerType === "mouse" && e.button !== 0)) return;
+      eDrag = { chip: b, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, hover: null };
+      try { b.setPointerCapture(e.pointerId); } catch(_){}
+    });
+    b.addEventListener("pointermove", function(e){
+      if (!eDrag || eDrag.chip !== b) return;
+      if (!eDrag.moved && Math.hypot(e.clientX - eDrag.x0, e.clientY - eDrag.y0) > 6){
+        eDrag.moved = true;
+        var g = b.cloneNode(true); g.className = "chip ghost"; document.body.appendChild(g);
+        eDrag.ghost = g; b.classList.add("lifting");
+      }
+      if (!eDrag.moved) return;
+      eDrag.ghost.style.left = e.clientX + "px"; eDrag.ghost.style.top = e.clientY + "px";
+      var t = boxAt(e.clientX, e.clientY);
+      if (eDrag.hover && eDrag.hover !== t) eDrag.hover.classList.remove("hover");
+      if (t) t.classList.add("hover");
+      eDrag.hover = t;
+    });
+    b.addEventListener("pointerup", function(e){
+      if (!eDrag || eDrag.chip !== b) return;
+      var moved = eDrag.moved, t = moved ? boxAt(e.clientX, e.clientY) : null;
+      eDragEnd();
+      if (moved){
+        eSuppress = true; setTimeout(function(){ eSuppress = false; }, 60);
+        if (t) eAttempt(b, t);
+      }
+    });
+    b.addEventListener("pointercancel", eDragEnd);
+    b.addEventListener("click", function(){
+      if (eSuppress || b.classList.contains("ok")) return;
+      var was = b.classList.contains("picked");
+      if (eSelChip) eSelChip.classList.remove("picked");
+      eSelChip = was ? null : b;
+      if (eSelChip) b.classList.add("picked");
+    });
+    return b;
+  }
+  function eAttempt(chip, box){
+    if (!eGame || box.classList.contains("ok") || chip.classList.contains("ok") || !box._item.entry) return;
+    var ok = lower(chip._c.meaning) === lower(box._item.entry.m);
+    if (eSelChip){ eSelChip.classList.remove("picked"); eSelChip = null; }
+    if (ok){
+      box.classList.add("ok"); chip.classList.add("ok");
+      box._slot.textContent = ""; box._slot.appendChild(chip);
+      eGame.matched++;
+      if (eGame.matched >= eGame.total) eFinish();
+    } else {
+      eGame.wrong++;
+      box.classList.add("bad"); chip.classList.add("bad");
+      setTimeout(function(){ box.classList.remove("bad"); chip.classList.remove("bad"); }, 900);
+    }
+    updateEMeta();
+  }
+  function eFinish(){
+    $("eDoneTxt").textContent = "Hepsini eşleştirdin. Yanlış deneme: " + eGame.wrong + ".";
+    $("eDone").hidden = false;
+    try { $("eDone").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(_){}
+  }
+  $("eAgain").addEventListener("click", renderEsles);
+  $("eBackBtn").addEventListener("click", function(){ show("oyunlar"); });
+  $("eToDefter").addEventListener("click", function(){ show("defter"); });
+
+  /* ---------- Oyunlar: Kaydırmalı kartlar ---------- */
+  var K = null, KTH = 90, kBusy = false;
+  function startKaydir(){
+    var t = curText(); if (!t) return;
+    var pool = vocab.filter(function(v){ return v.tid === t.id && v.m && v.w; });
+    var ok = pool.length >= 2 && pool.some(function(a){ return pool.some(function(b){ return lower(a.m) !== lower(b.m); }); });
+    $("kEmpty").hidden = ok; $("kPlay").hidden = !ok; $("kDone").hidden = true;
+    $("kDeck").textContent = ""; K = null;
+    if (!ok){ $("kMeta").textContent = ""; return; }
+    K = { pool: pool, order: shuffle(pool.slice()), i: 0, score: 0, miss: [] };
+    K.order.forEach(function(w){
+      var truth = Math.random() < 0.5, m = w.m;
+      if (!truth){
+        var others = pool.filter(function(o){ return lower(o.m) !== lower(w.m); });
+        if (others.length) m = others[Math.floor(Math.random() * others.length)].m; else truth = true;
+      }
+      w._q = { m: m, truth: truth };
+    });
+    kBusy = false; kRender();
+  }
+  function kMeta(){ $("kMeta").textContent = K ? "Skor " + K.score + " · " + Math.min(K.i + 1, K.order.length) + " / " + K.order.length : ""; }
+  function kCard(w, top){
+    var c = el("div", "scard " + (top ? "top" : "back"));
+    var a = el("div", "sar", w.w); a.lang = "ar"; a.dir = "rtl";
+    c.appendChild(a); c.appendChild(el("div", "str", w._q.m));
+    if (top){
+      var y = el("div", "tint yes", "✓"), n = el("div", "tint no", "✕");
+      c.appendChild(y); c.appendChild(n); c._y = y; c._n = n;
+    }
+    return c;
+  }
+  function kRender(){
+    var deck = $("kDeck"); deck.textContent = ""; kMeta();
+    if (!K || K.i >= K.order.length){ kFinish(); return; }
+    if (K.i + 1 < K.order.length) deck.appendChild(kCard(K.order[K.i + 1], false));
+    var c = kCard(K.order[K.i], true); deck.appendChild(c); kBind(c);
+  }
+  function kTint(c, dx){
+    var p = Math.min(Math.abs(dx) / KTH, 1) * 0.6;
+    c._y.style.opacity = dx > 0 ? p : 0; c._n.style.opacity = dx < 0 ? p : 0;
+  }
+  function kBind(c){
+    var d = null;
+    c.addEventListener("pointerdown", function(e){
+      if (kBusy || (e.pointerType === "mouse" && e.button !== 0)) return;
+      d = { x: e.clientX, y: e.clientY, dx: 0 }; c.classList.remove("snap");
+      try { c.setPointerCapture(e.pointerId); } catch(_){}
+    });
+    c.addEventListener("pointermove", function(e){
+      if (!d) return;
+      d.dx = e.clientX - d.x; var dy = (e.clientY - d.y) * 0.4;
+      c.style.transform = "translate(" + d.dx + "px," + dy + "px) rotate(" + (d.dx / 18) + "deg)"; kTint(c, d.dx);
+    });
+    function end(){
+      if (!d) return; var dx = d.dx; d = null;
+      if (Math.abs(dx) >= KTH) kSwipe(dx > 0);
+      else { c.classList.add("snap"); c.style.transform = ""; kTint(c, 0); }
+    }
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+  }
+  function kFly(c, right){
+    c.classList.remove("snap"); c.classList.add("fly");
+    var off = (right ? 1 : -1) * (window.innerWidth + 200);
+    c.style.transform = "translate(" + off + "px,30px) rotate(" + (right ? 30 : -30) + "deg)"; c.style.opacity = "0";
+  }
+  function kSwipe(right){
+    if (kBusy || !K || K.i >= K.order.length) return;
+    kBusy = true;
+    var w = K.order[K.i], c = $("kDeck").querySelector(".scard.top");
+    var good = right === w._q.truth;
+    if (good) K.score++; else K.miss.push(w);
+    c._y.style.opacity = right ? .6 : 0; c._n.style.opacity = right ? 0 : .6;
+    kMeta();
+    if (good){
+      kFly(c, right); toast("Doğru ✓");
+      setTimeout(function(){ K.i++; kBusy = false; kRender(); }, 340);
+      return;
+    }
+    /* Yanlış cevap: kart ortada kalır, doğrusu 3 saniye gösterilir, sonra uçar */
+    c.classList.add("snap"); c.style.transform = ""; c.classList.add("wrong");
+    c._y.style.opacity = 0; c._n.style.opacity = .6;
+    var fb = el("div", "sfb", w._q.truth ? "Bu eşleşme doğruydu: " + w.w + " = " + w.m : "Bu eşleşme yanlıştı. Doğrusu: " + w.m);
+    c.appendChild(fb);
+    setTimeout(function(){
+      kFly(c, right);
+      setTimeout(function(){ K.i++; kBusy = false; kRender(); }, 340);
+    }, 3000);
+  }
+  function kFinish(){
+    $("kPlay").hidden = true; $("kDone").hidden = false;
+    $("kDoneTxt").textContent = "Skorun: " + K.score + " / " + K.order.length;
+    var ul = $("kMiss"); ul.textContent = "";
+    K.miss.forEach(function(w){ var li = el("li", "", w.w + " — " + w.m); ul.appendChild(li); });
+    kMeta();
+  }
+  $("kYes").addEventListener("click", function(){ kSwipe(true); });
+  $("kNo").addEventListener("click", function(){ kSwipe(false); });
+  document.addEventListener("keydown", function(e){
+    if ($("v-kaydir").hidden || !sheetEl.hidden) return;
+    if (e.key === "ArrowRight") kSwipe(true); else if (e.key === "ArrowLeft") kSwipe(false);
+  });
+  $("kAgain").addEventListener("click", startKaydir);
+  $("kBack").addEventListener("click", function(){ show("oyunlar"); });
+  $("kToDefter").addEventListener("click", function(){ show("defter"); });
+
+  /* ---------- Oyunlar: Çeviri testi ---------- */
+  var Y = null, yBusy = false;
+  function yNorm(s){ return lower(String(s || "").replace(/\s+/g, " ")).replace(/\u0131/g, "i"); }
+  /* "ev, konut" gibi kayıtlarda tamamı ya da virgül/noktalı virgülle ayrılmış herhangi biri kabul edilir */
+  function yCorrect(input, meaning){
+    var a = yNorm(input); if (!a) return false;
+    if (a === yNorm(meaning)) return true;
+    return String(meaning).split(/[,;\/]/).some(function(p){ return yNorm(p) === a; });
+  }
+  function startYaz(){
+    var t = curText(); if (!t) return;
+    var pool = vocab.filter(function(v){ return v.tid === t.id && v.m && v.w; });
+    $("yEmpty").hidden = pool.length > 0; $("yPlay").hidden = !pool.length; $("yDone").hidden = true;
+    Y = null; $("yMeta").textContent = "";
+    if (!pool.length) return;
+    Y = { order: shuffle(pool.slice()), i: 0, score: 0, miss: [] }; yBusy = false; yShow();
+  }
+  function yShow(){
+    if (Y.i >= Y.order.length){ yFinish(); return; }
+    var inp = $("yIn"); inp.className = "qin"; inp.value = ""; inp.disabled = false;
+    $("yAns").textContent = ""; $("yAr").textContent = Y.order[Y.i].w;
+    $("yMeta").textContent = "Skor " + Y.score + " · " + (Y.i + 1) + " / " + Y.order.length;
+    yBusy = false; inp.focus();
+  }
+  function yCheck(){
+    if (!Y || yBusy || Y.i >= Y.order.length) return;
+    var inp = $("yIn"), w = Y.order[Y.i];
+    if (!inp.value.trim()){ inp.focus(); return; }
+    yBusy = true;
+    if (yCorrect(inp.value, w.m)){
+      Y.score++; inp.className = "qin ok";
+      setTimeout(function(){ Y.i++; yShow(); }, 700);
+    } else {
+      Y.miss.push({ w: w.w, m: w.m, a: inp.value.trim() });
+      inp.className = "qin bad"; $("yAns").textContent = "Doğrusu: " + w.m;
+      setTimeout(function(){ Y.i++; yShow(); }, 1800);
+    }
+    $("yMeta").textContent = "Skor " + Y.score + " · " + (Y.i + 1) + " / " + Y.order.length;
+  }
+  function yFinish(){
+    $("yPlay").hidden = true; $("yDone").hidden = false;
+    $("yDoneTxt").textContent = "Skorun: " + Y.score + " / " + Y.order.length;
+    var ul = $("yMiss"); ul.textContent = "";
+    Y.miss.forEach(function(x){ ul.appendChild(el("li", "", x.w + " — " + x.m + "  (yazdığın: " + x.a + ")")); });
+    $("yMeta").textContent = "";
+  }
+  $("yGo").addEventListener("click", yCheck);
+  $("yIn").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); yCheck(); } });
+  $("yAgain").addEventListener("click", startYaz);
+  $("yBack").addEventListener("click", function(){ show("oyunlar"); });
+  $("yToDefter").addEventListener("click", function(){ show("defter"); });
+
+  /* ---------- yedekle ve geri yükle ---------- */
+  function snapshot(){
+    flushTr();
+    return { app: "AddasArapca", version: 2, savedAt: new Date().toISOString(), harekeleme: { t: scratch.t, c: scratch.c }, texts: texts, words: vocab, fontSize: fsIdx };
+  }
+  $("btnBackup").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(snapshot(), null, 1)], { type: "application/json" });
+    var d = new Date();
+    var name = "AddasArapca-yedek-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + ".json";
+    saveFile(name, blob).then(function(){
+      bk.last = Date.now(); bk.dirty = false; persistBk(); updateBackupUI();
+      toast("Yedek dosyası kaydedildi.");
+    }, function(err){
+      toast(err && err.code === "declined" ? "Yedekleme iptal edildi." : "Yedek kaydedilemedi.");
+    });
+  });
+  $("btnRestore").addEventListener("click", function(){ $("restoreFile").click(); });
+  $("restoreFile").addEventListener("change", function(){
+    var input = this, f = input.files && input.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      input.value = "";
+      var data = null;
+      try { data = JSON.parse(String(r.result)); } catch(e){}
+      if (!data || data.app !== "AddasArapca" || !Array.isArray(data.words)){ toast("Bu dosya bir AddasArapça yedeği değil."); return; }
+      confirmRestore(data);
+    };
+    r.onerror = function(){ input.value = ""; toast("Dosya okunamadı."); };
+    r.readAsText(f);
+  });
+  /* Eski (tek metinli) yedeklerdeki metin, Harekeleme bölümünün metni olur */
+  function readBackup(data){
+    var tx = Array.isArray(data.texts) ? cleanTexts(data.texts) : [], ws = cleanWords(data.words), sc = null;
+    var h = data.harekeleme && typeof data.harekeleme.t === "string" ? { t: data.harekeleme.t, c: data.harekeleme.c }
+          : (typeof data.text === "string" ? { t: data.text, c: data.cursor } : null);
+    if (h && letterCount(h.t)) sc = { t: h.t, c: Math.max(0, +h.c || 0) };
+    return { texts: tx, words: ws, scratch: sc || { t: SAMPLE, c: 0 } };
+  }
+  function confirmRestore(data){
+    var b = readBackup(data);
+    var body = el("div", "sheet-body");
+    body.appendChild(el("p", null, "Yedek dosyası: " + b.texts.length + " metin, " + b.words.length + " kelime, Harekeleme metni var" +
+      (data.savedAt ? " (" + fmtDate(data.savedAt) + ")" : "") + "."));
+    body.appendChild(el("p", "note", "Şu an cihazda: " + texts.length + " metin, " + vocab.length + " kelime."));
+    body.appendChild(el("p", "note", "Yüklersen şu anki metinler, kelimeler ve çeviriler yedektekilerle değişir."));
+    openSheet("Yedeği yükle", body, [
+      { label: "Vazgeç", run: closeSheet },
+      { label: "Yedeği yükle", primary: true, run: function(){
+        texts = b.texts; vocab = b.words; scratch = b.scratch; fixTids(); curId = null; solo = false; trText = null; trDirty = false;
+        lsSet(K_TEXTS, JSON.stringify(texts)); lsSet(K_WORDS, JSON.stringify(vocab)); lsSet(K_TEXT, JSON.stringify(scratch));
+        if (data.fontSize >= 0 && data.fontSize < SIZES.length) setSize(data.fontSize | 0);
+        bk.last = Date.parse(data.savedAt) || Date.now(); bk.dirty = false; persistBk();
+        closeSheet(); show("home", false);
+        toast("Yedek yüklendi: " + texts.length + " metin, " + vocab.length + " kelime.");
+      } }
+    ]);
+  }
+
+  /* ---------- simge ---------- */
+  $("logo").src = ICON;
+  [["icon", "image/png"], ["apple-touch-icon", ""]].forEach(function(x){
+    var l = document.createElement("link"); l.rel = x[0]; if (x[1]) l.type = x[1]; l.href = ICON; document.head.appendChild(l);
+  });
+  if (!hasClaude && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+
+  /* ---------- açılış ---------- */
+  var f = parseInt(lsGet(K_FS), 10); if (f >= 0 && f < SIZES.length) fsIdx = f;
+  setSize(fsIdx);
+  var hadScratch = false;
+  try {
+    var sv = JSON.parse(lsGet(K_TEXT) || "null");
+    if (sv && typeof sv.t === "string" && letterCount(sv.t)){ scratch = { t: sv.t, c: Math.max(0, +sv.c || 0) }; hadScratch = sv.t !== SAMPLE; }
+  } catch(e){}
+  try { texts = cleanTexts(JSON.parse(lsGet(K_TEXTS) || "[]")); } catch(e){}
+  try { vocab = cleanWords(JSON.parse(lsGet(K_WORDS) || "[]")); } catch(e){}
+  fixTids();
+  try {
+    var b0 = JSON.parse(lsGet(K_BK) || "null");
+    if (b0 && typeof b0 === "object") bk = { last: +b0.last || 0, dirty: !!b0.dirty };
+    else if (hadScratch || texts.length || vocab.length){ bk.dirty = true; persistBk(); }
+  } catch(e){}
+  show("home", false);
+})();
+</script>
+
+</body></html>
