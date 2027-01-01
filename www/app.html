@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="app-version" content="2026-12-27.4">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="app-version" content="2027-01-02.1">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2F55A6"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>AddasArapça</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -266,6 +266,15 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
       <div class="row">
         <button id="btnBackup" class="btn primary" type="button">Yedekle</button>
         <button id="btnRestore" class="btn" type="button">Yedeği yükle</button>
+      </div>
+    </section>
+    <section class="panel bk" aria-labelledby="syTitle">
+      <h3 id="syTitle">Eşitleme</h3>
+      <p>Telefon ve bilgisayardaki verilerini senin gizli GitHub deponla birleştirir. Her cihazda Eşitle'ye bastığında ikisi de aynı hâle gelir.</p>
+      <div class="bstat"><span id="syDot" class="dot"></span><span id="syStat"></span></div>
+      <div class="row">
+        <button id="btnSync" class="btn primary" type="button">Eşitle</button>
+        <button id="btnSyncSet" class="btn" type="button">Ayarlar</button>
       </div>
     </section>
     <p id="appVer" class="note" style="text-align:center"></p>
@@ -683,7 +692,7 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
       var w = o.w.trim(), tid = String(o.tid || ""), k = tid + "|" + foldAr(w);
       if (!foldAr(w) || seen[k]) return;
       seen[k] = 1;
-      out.push({ id: String(o.id || uid()), tid: tid, w: w, r: cleanRoot(o.r), m: String(o.m || "").trim(), t: +o.t || Date.now() });
+      out.push({ id: String(o.id || uid()), tid: tid, w: w, r: cleanRoot(o.r), m: String(o.m || "").trim(), t: +o.t || Date.now(), u: +o.u || 0 });
     });
     return out;
   }
@@ -784,6 +793,7 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
     $("navTexts").textContent = texts.length ? texts.length + " metin" : "Henüz metin yok";
     $("navVocab").textContent = vocab.length ? vocab.length + " kelime kayıtlı" : "Henüz kelime yok";
     updateBackupUI();
+    if (typeof updateSyncUI === "function") updateSyncUI();
   }
   function updateBackupUI(){
     var txt, when = bk.last ? fmtDate(bk.last) : "";
@@ -2084,6 +2094,201 @@ textarea{width:100%;min-height:128px;resize:vertical;padding:10px 12px;border-ra
       } }
     ]);
   }
+
+  /* ---------- Eşitleme (senin gizli GitHub deponla) ---------- */
+  var K_SYNC = "addas.esitle.v1", SY_PATH = "addas-veri.json";
+  var sy = { repo: "", token: "", last: 0, snap: {}, del: {}, su: 0 };
+  try {
+    var s0 = JSON.parse(lsGet(K_SYNC) || "null");
+    if (s0 && typeof s0 === "object") sy = { repo: String(s0.repo || ""), token: String(s0.token || ""), last: +s0.last || 0, snap: s0.snap || {}, del: s0.del || {}, su: +s0.su || 0 };
+  } catch(e){}
+  function saveSy(){ lsSet(K_SYNC, JSON.stringify(sy)); }
+  var syBusy = false;
+  function updateSyncUI(){
+    var ok = !!(sy.repo && sy.token);
+    $("syDot").className = "dot" + (ok && sy.last ? " good" : (ok ? " warn" : ""));
+    $("syStat").textContent = !ok ? "Henüz bağlanmadı. Önce Ayarlar'dan depo ve anahtarı gir."
+      : (sy.last ? "Son eşitleme: " + fmtDate(sy.last) + "." : "Bağlandı. Henüz eşitlenmedi.");
+  }
+  function wHash(w){ return [w.tid, w.w, w.r, w.m].join("\u0001"); }
+  function b64enc(str){
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64dec(b64){
+    var bin = atob(String(b64).replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function ghUrl(){ return "https://api.github.com/repos/" + sy.repo + "/contents/" + SY_PATH; }
+  function ghHeaders(){ return { "Authorization": "Bearer " + sy.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }; }
+  function syErr(msg, code){ var e = new Error(msg); e.code = code || ""; return e; }
+  function ghGet(){
+    return fetch(ghUrl() + "?t=" + Date.now(), { headers: ghHeaders(), cache: "no-store" }).then(function(r){
+      if (r.status === 404){
+        /* Dosya yok mu, yoksa depo/izin mi yok? Depoyu sorarak ayırt ederiz. */
+        return fetch("https://api.github.com/repos/" + sy.repo, { headers: ghHeaders(), cache: "no-store" }).then(function(r2){
+          if (r2.ok) return { sha: null, data: null };
+          throw syErr("Depo bulunamadı ya da anahtarın bu depoya izni yok.", "auth");
+        });
+      }
+      if (r.status === 401) throw syErr("Anahtar geçersiz ya da süresi dolmuş.", "auth");
+      if (r.status === 403) throw syErr("Bu anahtarın depoya erişim izni yok (Contents: Read and write gerekir).", "auth");
+      if (!r.ok) throw syErr("GitHub yanıtı: " + r.status + ".");
+      return r.json().then(function(j){
+        if (!j || typeof j.content !== "string") throw syErr("Veri dosyası okunamadı (1 MB'tan büyük olabilir).");
+        var d = null; try { d = JSON.parse(b64dec(j.content)); } catch(e){ throw syErr("Depodaki veri dosyası bozuk."); }
+        return { sha: j.sha, data: d };
+      });
+    });
+  }
+  function ghPut(text, sha){
+    var body = { message: "Eşitleme " + new Date().toISOString(), content: b64enc(text) };
+    if (sha) body.sha = sha;
+    return fetch(ghUrl(), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) }).then(function(r){
+      if (r.status === 409 || r.status === 422) throw syErr("Çakışma.", "conflict");
+      if (r.status === 401) throw syErr("Anahtar geçersiz ya da süresi dolmuş.", "auth");
+      if (r.status === 403 || r.status === 404) throw syErr("Depoya yazılamadı. Anahtarın bu depoya yazma izni (Contents: Read and write) olmalı.", "auth");
+      if (!r.ok) throw syErr("GitHub yanıtı: " + r.status + ".");
+      return r.json();
+    });
+  }
+  /* Bu cihazdaki değişiklikleri ve silmeleri son eşitlemeye göre işaretler */
+  function stampLocal(now){
+    vocab.forEach(function(w){
+      var k = "w:" + w.id, h = wHash(w);
+      if (sy.snap[k] != null && sy.snap[k] !== h) w.u = now; else if (!w.u) w.u = w.t || now;
+    });
+    var present = {};
+    texts.forEach(function(t){ present["t:" + t.id] = 1; });
+    vocab.forEach(function(w){ present["w:" + w.id] = 1; });
+    Object.keys(sy.snap).forEach(function(k){
+      if (k !== "s" && !present[k] && !sy.del[k]) sy.del[k] = now;
+    });
+    var sh = scratch.t;
+    if (sy.snap.s != null && sy.snap.s !== sh) sy.su = now;
+    else if (!sy.su) sy.su = scratch.t === SAMPLE ? 0 : 1;
+  }
+  function toMap(arr, kind){
+    var m = {};
+    (Array.isArray(arr) ? arr : []).forEach(function(o){ if (o && o.id) m[String(o.id)] = o; });
+    return m;
+  }
+  function mergeKind(kind, L, R, dL, dR, uOf, dropped){
+    var ids = {}, out = [];
+    Object.keys(L).forEach(function(i){ ids[i] = 1; }); Object.keys(R).forEach(function(i){ ids[i] = 1; });
+    Object.keys(ids).forEach(function(id){
+      var a = L[id], b = R[id], pick = !a ? b : (!b ? a : (uOf(b) > uOf(a) ? b : a));
+      var d = Math.max(dL[kind + ":" + id] || 0, dR[kind + ":" + id] || 0);
+      if (d && d >= uOf(pick)){ dropped[kind + ":" + id] = d; return; }
+      out.push(pick);
+    });
+    return out;
+  }
+  function doMerge(remote, now){
+    var rd = remote || {}, dR = rd.del || {}, dL = sy.del, dropped = {};
+    var tL = toMap(texts), tR = toMap(rd.texts), wL = toMap(vocab), wR = toMap(rd.words);
+    var mt = mergeKind("t", tL, tR, dL, dR, function(o){ return +o.updated || 0; }, dropped);
+    var mw = mergeKind("w", wL, wR, dL, dR, function(o){ return +o.u || +o.t || 0; }, dropped);
+    /* aynı metinde aynı kelime iki cihazda ayrı eklendiyse yenisini tut */
+    var seen = {}, words = [];
+    mw.sort(function(a, b){ return (+b.u || 0) - (+a.u || 0); }).forEach(function(w){
+      var k = String(w.tid || "") + "|" + foldAr(w.w || "");
+      if (seen[k]){ dropped["w:" + w.id] = now; return; }
+      seen[k] = 1; words.push(w);
+    });
+    var rs = rd.scratch && typeof rd.scratch.t === "string" ? rd.scratch : null;
+    var sc = { t: scratch.t, c: scratch.c, u: sy.su };
+    if (rs && (+rs.u || 0) > sy.su && letterCount(rs.t)) sc = { t: rs.t, c: +rs.c || 0, u: +rs.u || 0 };
+    var del = {}, cut = now - 180 * 86400000;
+    [dL, dR, dropped].forEach(function(src){ Object.keys(src).forEach(function(k){ if (src[k] > cut) del[k] = Math.max(del[k] || 0, src[k]); }); });
+    return { texts: mt, words: words, scratch: sc, del: del };
+  }
+  function diffCount(before, after, uKey){
+    var a = toMap(before), b = toMap(after), n = { add: 0, upd: 0, del: 0 };
+    Object.keys(b).forEach(function(i){ if (!a[i]) n.add++; else if ((+b[i][uKey] || 0) !== (+a[i][uKey] || 0)) n.upd++; });
+    Object.keys(a).forEach(function(i){ if (!b[i]) n.del++; });
+    return n;
+  }
+  function describe(t, w){
+    var p = [];
+    if (t.add) p.push(t.add + " yeni metin"); if (t.upd) p.push(t.upd + " metin güncellendi"); if (t.del) p.push(t.del + " metin silindi");
+    if (w.add) p.push(w.add + " yeni kelime"); if (w.upd) p.push(w.upd + " kelime güncellendi"); if (w.del) p.push(w.del + " kelime silindi");
+    return p.length ? p.join(", ") : "değişiklik yok";
+  }
+  function runSync(retry){
+    flushTr();
+    var now = Date.now();
+    stampLocal(now);
+    return ghGet().then(function(rem){
+      var M = doMerge(rem.data, now);
+      var payload = { v: 1, app: "AddasArapca", texts: M.texts, words: M.words, scratch: M.scratch, del: M.del };
+      var text = JSON.stringify(payload);
+      var rt = rem.data ? JSON.stringify({ v: 1, app: "AddasArapca", texts: rem.data.texts || [], words: rem.data.words || [], scratch: rem.data.scratch, del: rem.data.del || {} }) : null;
+      var remoteInfo = { t: diffCount(rem.data && rem.data.texts, M.texts, "updated"), w: diffCount(rem.data && rem.data.words, M.words, "u") };
+      var put = (text !== rt) ? ghPut(text, rem.sha) : Promise.resolve();
+      return put.then(function(){ return { M: M, remoteInfo: remoteInfo, wrote: text !== rt }; });
+    }).then(function(res){
+      var M = res.M;
+      var localInfo = { t: diffCount(texts, M.texts, "updated"), w: diffCount(vocab, M.words, "u") };
+      texts = cleanTexts(M.texts); vocab = cleanWords(M.words);
+      if (M.scratch && M.scratch.t !== scratch.t){ scratch = { t: M.scratch.t, c: Math.max(0, +M.scratch.c || 0) }; lsSet(K_TEXT, JSON.stringify(scratch)); }
+      fixTids();
+      lsSet(K_TEXTS, JSON.stringify(texts)); lsSet(K_WORDS, JSON.stringify(vocab));
+      sy.snap = { s: scratch.t }; texts.forEach(function(t){ sy.snap["t:" + t.id] = 1; }); vocab.forEach(function(w){ sy.snap["w:" + w.id] = wHash(w); });
+      sy.del = M.del; sy.su = M.scratch ? (+M.scratch.u || 0) : sy.su; sy.last = Date.now(); saveSy();
+      var changedLocal = localInfo.t.add + localInfo.t.upd + localInfo.t.del + localInfo.w.add + localInfo.w.upd + localInfo.w.del;
+      if (changedLocal) markDirty();
+      return { local: localInfo, remote: res.remoteInfo, wrote: res.wrote };
+    }, function(err){
+      if (err && err.code === "conflict" && !retry) return runSync(true);
+      throw err;
+    });
+  }
+  function syncNow(){
+    if (syBusy) return;
+    if (!(sy.repo && sy.token)){ openSyncSettings(); return; }
+    if (typeof navigator !== "undefined" && navigator.onLine === false){ toast("İnternet yok. Eşitleme için bağlanman gerekir."); return; }
+    syBusy = true; $("btnSync").disabled = true; $("btnSync").textContent = "Eşitleniyor…";
+    runSync(false).then(function(r){
+      updateHome();
+      var body = el("div", "sheet-body");
+      body.appendChild(el("p", null, "Bu cihaza gelen: " + describe(r.local.t, r.local.w) + "."));
+      body.appendChild(el("p", null, "Buluta giden: " + (r.wrote ? describe(r.remote.t, r.remote.w) : "değişiklik yok") + "."));
+      openSheet("Eşitlendi", body, [{ label: "Tamam", primary: true, run: closeSheet }]);
+    }).catch(function(err){
+      var msg = err && err.message ? err.message : "";
+      if (!msg || /Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = "Bağlanılamadı. İnternetini kontrol et.";
+      toast("Eşitlenemedi: " + msg);
+    }).then(function(){
+      syBusy = false; $("btnSync").disabled = false; $("btnSync").textContent = "Eşitle"; updateSyncUI();
+    });
+  }
+  function openSyncSettings(){
+    var body = el("div", "sheet-body");
+    body.appendChild(el("p", "note", "Verin, GitHub'daki senin gizli (Private) deponda addas-veri.json dosyasında saklanır. Depo adını ve erişim anahtarını her cihazda bir kez gir."));
+    var iR = mkInput("syRepo", false, "kullanıcıadı/depoadı"); iR.value = sy.repo; iR.setAttribute("data-first", "");
+    var iT = mkInput("syTok", false, "Erişim anahtarı (github_pat_…)"); iT.type = "password"; iT.value = sy.token;
+    body.appendChild(el("label", "lbl", "Depo")); body.appendChild(iR);
+    body.appendChild(el("label", "lbl", "Erişim anahtarı")); body.appendChild(iT);
+    body.appendChild(el("p", "note", "Anahtar yalnızca bu cihazda saklanır, yedek dosyasına girmez. Kimseyle paylaşma."));
+    var acts = [{ label: "Vazgeç", run: closeSheet }];
+    if (sy.repo || sy.token) acts.push({ label: "Bağlantıyı kaldır", danger: true, left: true, run: function(){
+      sy = { repo: "", token: "", last: 0, snap: {}, del: {}, su: 0 }; saveSy(); closeSheet(); updateSyncUI(); toast("Bağlantı kaldırıldı. Cihazdaki verilerin silinmedi.");
+    } });
+    acts.push({ label: "Kaydet", primary: true, run: function(){
+      var r = iR.value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, ""), t = iT.value.trim();
+      if (!/^[\w.-]+\/[\w.-]+$/.test(r)){ toast("Depo adı kullanıcıadı/depoadı biçiminde olmalı."); return; }
+      if (t.length < 20){ toast("Erişim anahtarını yapıştır."); return; }
+      if (r !== sy.repo){ sy.snap = {}; sy.del = {}; sy.last = 0; sy.su = 0; }
+      sy.repo = r; sy.token = t; saveSy(); closeSheet(); updateSyncUI(); toast("Kaydedildi. Şimdi Eşitle'ye bas.");
+    } });
+    openSheet("Eşitleme ayarları", body, acts);
+  }
+  $("btnSync").addEventListener("click", syncNow);
+  $("btnSyncSet").addEventListener("click", openSyncSettings);
+  updateSyncUI();
 
   /* ---------- simge ---------- */
   $("logo").src = ICON;
